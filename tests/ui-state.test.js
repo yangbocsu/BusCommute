@@ -9,6 +9,7 @@ class Element {
   fire(k){this.events[k]?.({preventDefault(){}})}
 }
 const traverse=(root,tag)=>{const all=[];function walk(e){if(e.tagName===tag)all.push(e);e.children.forEach(walk)}walk(root);return all};
+assert(!html.includes('modeToggle'));assert(!js.includes('iframe'));assert(!js.includes('embed'));
 const storageMap=new Map(),storage={getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
 async function boot(){
   const dom={};for(const match of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g))dom[match[2]]=new Element(match[1]);
@@ -19,13 +20,12 @@ async function boot(){
 (async()=>{
   let d=await boot();assert(d.homePane.hidden&&!d.configPane.hidden);assert.equal(d.origin.value,C.DEFAULT.origin);assert.equal(d.destination.value,C.DEFAULT.destination);assert.equal(d.saveBtn.disabled,false);
   d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
-  d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert(links[0].href.endsWith('stationorder=25'));assert.equal(traverse(d.cards,'iframe').length,0);
+  d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert(links[0].href.endsWith('stationorder=25'));assert(links.every(a=>a.target==='_self'));assert.equal(traverse(d.cards,'iframe').length,0);
   d.backBtn.fire('click');assert(traverse(d.cards,'a')[1].href.endsWith('stationorder=44'));assert.equal(traverse(d.cards,'iframe').length,0);
   d=await boot();assert(!d.homePane.hidden&&d.configPane.hidden);assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,C.DEFAULT.origin);
   d.settingsBtn.fire('click');d.origin.value='崇军站';d.destination.value='云澜府（居）';d.origin.fire('change');assert.equal(d.goCount.textContent,'2 条');assert.equal(d.backCount.textContent,'0 条');assert.equal(d.saveBtn.disabled,false);d.configForm.fire('submit');
   d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,2);d.backBtn.fire('click');assert.equal(traverse(d.cards,'a').length,0);
-  d.goBtn.fire('click');d.modeToggle.fire('click');assert.equal(traverse(d.cards,'iframe').length,2);
   d=await boot();d.goBtn.fire('click');assert.equal(traverse(d.cards,'iframe').length,0);assert.equal(d.tripTitle.textContent,'崇军站 → 云澜府（居）');
   d.settingsBtn.fire('click');d.defaultBtn.fire('click');assert.equal(d.origin.value,C.DEFAULT.origin);d.cancelBtn.fire('click');assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,'崇军站');
-  console.log('PASS UI state: setup → save → query → reopen → edit → one-way → manual embed → restart stable → cancel');
+  console.log('PASS UI state: setup → save → query → reopen → edit → one-way → restart stable → cancel');
 })().catch(e=>{console.error(e);process.exit(1)});

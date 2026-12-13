@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const C=window.BusCommuteCore, $=id=>document.getElementById(id);
-  let db,names=[],config=null,mode='go',embed=false,storageNotice='';
+  let db,names=[],config=null,mode='go',storageNotice='';
   let storage;try{storage=window.localStorage}catch(e){storage=null}
   function autoDirection(){
     let hour;try{hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date()))}catch(e){hour=new Date().getHours()}
@@ -35,7 +35,7 @@
     $('configMessage').textContent=text;$('configMessage').classList.toggle('warning',warn);
   }
   function showConfig(){
-    embed=false;$('cards').replaceChildren();$('homePane').hidden=true;$('configPane').hidden=false;$('settingsBtn').hidden=true;
+    $('cards').replaceChildren();$('homePane').hidden=true;$('configPane').hidden=false;$('settingsBtn').hidden=true;
     $('cancelBtn').hidden=!config;const q=config||C.DEFAULT;setForm(q.origin,q.destination);
     $('subtitle').textContent='首次配置或修改通勤站点';
     if(storageNotice&&!config)$('configMessage').textContent=storageNotice+' '+$('configMessage').textContent;
@@ -48,8 +48,6 @@
     $('goBtn').setAttribute('aria-pressed',String(mode==='go'));$('backBtn').setAttribute('aria-pressed',String(mode==='back'));
     $('tripTitle').textContent=origin+' → '+destination;
     $('tripNote').textContent='候车站：'+origin;
-    $('modeToggle').textContent=embed?'关闭内嵌':'开启内嵌（实验）';$('modeToggle').setAttribute('aria-pressed',String(embed));
-    $('modeLabel').textContent=embed?'实验模式 · 若显示异常请关闭内嵌':'稳定模式 · 不自动加载外部网页';
     const matches=C.match(db,origin,destination),cards=$('cards');cards.replaceChildren();
     if(!matches.length){
       const empty=el('div','panel empty');empty.append(el('strong','','当前方向暂无直达公交'),el('div','','可切换往返方向或修改起终点。'));cards.append(empty);
@@ -58,11 +56,8 @@
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
       const info=el('div','route-info');info.append(el('strong','','开往 '+route.terminal),el('small','','第'+route.start.order+'站上车 · 第'+route.end.order+'站下车'));
-      const direct=el('a','direct','实时查询');direct.href=route.url;direct.target='_blank';direct.rel='noopener';direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
+      const direct=el('a','direct','实时查询');direct.href=route.url;direct.target='_self';direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
-      if(embed&&navigator.onLine!==false){
-        const frame=el('iframe');frame.title=route.line+' 实时到站';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');frame.src=route.url;card.append(frame);
-      }
       card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
     }
     const online=navigator.onLine!==false;
@@ -75,12 +70,11 @@
     }
     $('swapBtn').addEventListener('click',()=>{const q=selections();setForm(q.destination,q.origin)});
     $('defaultBtn').addEventListener('click',()=>setForm(C.DEFAULT.origin,C.DEFAULT.destination));
-    $('configForm').addEventListener('submit',event=>{event.preventDefault();const result=C.saveConfig(db,storage,selections());if(!result.config){$('configMessage').textContent=result.error;return}config=result.config;storageNotice=result.error;mode=autoDirection();embed=false;renderHome()});
+    $('configForm').addEventListener('submit',event=>{event.preventDefault();const result=C.saveConfig(db,storage,selections());if(!result.config){$('configMessage').textContent=result.error;return}config=result.config;storageNotice=result.error;mode=autoDirection();renderHome()});
     $('cancelBtn').addEventListener('click',renderHome);$('settingsBtn').addEventListener('click',showConfig);
     $('goBtn').addEventListener('click',()=>{mode='go';renderHome()});$('backBtn').addEventListener('click',()=>{mode='back';renderHome()});
-    $('modeToggle').addEventListener('click',()=>{embed=!embed;renderHome()});
     window.addEventListener('online',()=>{if(!$('homePane').hidden)renderHome()});
-    window.addEventListener('offline',()=>{embed=false;if(!$('homePane').hidden)renderHome()});
+    window.addEventListener('offline',()=>{if(!$('homePane').hidden)renderHome()});
   }
   async function start(){
     try{
@@ -97,5 +91,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=1.3').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=1.4').catch(()=>{}));
 })();
