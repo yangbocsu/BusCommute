@@ -1,0 +1,836 @@
+{
+  "schemaVersion": 1,
+  "verifiedDate": "2026-12-13",
+  "provider": "掌上公交",
+  "coverage": "仅130路和G222路，双向完整站序；临时不停靠站不参与匹配。",
+  "routes": [
+    {
+      "line": "130路",
+      "direction": 1,
+      "terminal": "金通路首末站",
+      "stations": [
+        {
+          "order": 1,
+          "name": "客运东站",
+          "active": true
+        },
+        {
+          "order": 2,
+          "name": "国际大酒店",
+          "active": true
+        },
+        {
+          "order": 3,
+          "name": "银都佳园",
+          "active": true
+        },
+        {
+          "order": 4,
+          "name": "紫汀盛园",
+          "active": true
+        },
+        {
+          "order": 5,
+          "name": "上城公馆",
+          "active": true
+        },
+        {
+          "order": 6,
+          "name": "殷夫公园",
+          "active": true
+        },
+        {
+          "order": 7,
+          "name": "海申苑",
+          "active": true
+        },
+        {
+          "order": 8,
+          "name": "山水二期（南）",
+          "active": true
+        },
+        {
+          "order": 9,
+          "name": "象山河路",
+          "active": true
+        },
+        {
+          "order": 10,
+          "name": "大碶头村",
+          "active": true
+        },
+        {
+          "order": 11,
+          "name": "河西村",
+          "active": true
+        },
+        {
+          "order": 12,
+          "name": "桥头林村",
+          "active": true
+        },
+        {
+          "order": 13,
+          "name": "政实路",
+          "active": true
+        },
+        {
+          "order": 14,
+          "name": "欢乐家园",
+          "active": true
+        },
+        {
+          "order": 15,
+          "name": "欢乐家园二期（西）",
+          "active": true
+        },
+        {
+          "order": 16,
+          "name": "下余村（北）",
+          "active": true
+        },
+        {
+          "order": 17,
+          "name": "农商银行",
+          "active": true
+        },
+        {
+          "order": 18,
+          "name": "锦绣家园",
+          "active": true
+        },
+        {
+          "order": 19,
+          "name": "中医院（东）",
+          "active": true
+        },
+        {
+          "order": 20,
+          "name": "科创大厦（政务服务中心）",
+          "active": true
+        },
+        {
+          "order": 21,
+          "name": "虞家村",
+          "active": true
+        },
+        {
+          "order": 22,
+          "name": "石材市场",
+          "active": true
+        },
+        {
+          "order": 23,
+          "name": "横大河",
+          "active": true
+        },
+        {
+          "order": 24,
+          "name": "大目湾管委会",
+          "active": true
+        },
+        {
+          "order": 25,
+          "name": "云澜府（居）",
+          "active": true
+        },
+        {
+          "order": 26,
+          "name": "影视学院",
+          "active": true
+        },
+        {
+          "order": 27,
+          "name": "技工学校",
+          "active": true
+        },
+        {
+          "order": 28,
+          "name": "锦浪科技",
+          "active": true
+        },
+        {
+          "order": 29,
+          "name": "金通路口",
+          "active": true
+        },
+        {
+          "order": 30,
+          "name": "金通路首末站",
+          "active": true
+        }
+      ]
+    },
+    {
+      "line": "130路",
+      "direction": 2,
+      "terminal": "客运东站",
+      "stations": [
+        {
+          "order": 1,
+          "name": "金通路首末站",
+          "active": true
+        },
+        {
+          "order": 2,
+          "name": "金通路口",
+          "active": true
+        },
+        {
+          "order": 3,
+          "name": "锦浪科技",
+          "active": true
+        },
+        {
+          "order": 4,
+          "name": "崇军站",
+          "active": true
+        },
+        {
+          "order": 5,
+          "name": "技工学校",
+          "active": true
+        },
+        {
+          "order": 6,
+          "name": "影视学院",
+          "active": true
+        },
+        {
+          "order": 7,
+          "name": "云澜府（居）",
+          "active": true
+        },
+        {
+          "order": 8,
+          "name": "大目湾管委会",
+          "active": true
+        },
+        {
+          "order": 9,
+          "name": "横大河",
+          "active": true
+        },
+        {
+          "order": 10,
+          "name": "石材市场",
+          "active": true
+        },
+        {
+          "order": 11,
+          "name": "虞家村",
+          "active": true
+        },
+        {
+          "order": 12,
+          "name": "科创大厦（政务服务中心）",
+          "active": true
+        },
+        {
+          "order": 13,
+          "name": "中医院（东）",
+          "active": true
+        },
+        {
+          "order": 14,
+          "name": "锦绣家园",
+          "active": true
+        },
+        {
+          "order": 15,
+          "name": "南部商务楼（北）",
+          "active": true
+        },
+        {
+          "order": 16,
+          "name": "滨海大道站（南）",
+          "active": true
+        },
+        {
+          "order": 17,
+          "name": "东塘村",
+          "active": true
+        },
+        {
+          "order": 18,
+          "name": "下余村（北）",
+          "active": true
+        },
+        {
+          "order": 19,
+          "name": "欢乐家园二期（西）",
+          "active": true
+        },
+        {
+          "order": 20,
+          "name": "欢乐家园",
+          "active": true
+        },
+        {
+          "order": 21,
+          "name": "政实路",
+          "active": true
+        },
+        {
+          "order": 22,
+          "name": "桥头林村",
+          "active": true
+        },
+        {
+          "order": 23,
+          "name": "河西村",
+          "active": true
+        },
+        {
+          "order": 24,
+          "name": "河东村",
+          "active": true
+        },
+        {
+          "order": 25,
+          "name": "山水二期（南）",
+          "active": true
+        },
+        {
+          "order": 26,
+          "name": "山水二期（西）",
+          "active": true
+        },
+        {
+          "order": 27,
+          "name": "殷夫公园",
+          "active": true
+        },
+        {
+          "order": 28,
+          "name": "上城公馆",
+          "active": true
+        },
+        {
+          "order": 29,
+          "name": "紫汀盛园",
+          "active": true
+        },
+        {
+          "order": 30,
+          "name": "银都佳园",
+          "active": true
+        },
+        {
+          "order": 31,
+          "name": "国际大酒店",
+          "active": true
+        },
+        {
+          "order": 32,
+          "name": "客运东站",
+          "active": true
+        }
+      ]
+    },
+    {
+      "line": "G222路",
+      "direction": 1,
+      "terminal": "石浦客运中心",
+      "stations": [
+        {
+          "order": 1,
+          "name": "大目湾站",
+          "active": true
+        },
+        {
+          "order": 2,
+          "name": "云澜府（居）",
+          "active": true
+        },
+        {
+          "order": 3,
+          "name": "影视学院",
+          "active": true
+        },
+        {
+          "order": 4,
+          "name": "技工学校",
+          "active": true
+        },
+        {
+          "order": 5,
+          "name": "锦浪科技",
+          "active": true
+        },
+        {
+          "order": 6,
+          "name": "腾飞路（东）",
+          "active": false
+        },
+        {
+          "order": 7,
+          "name": "腾飞路（西）",
+          "active": false
+        },
+        {
+          "order": 8,
+          "name": "王家兰",
+          "active": true
+        },
+        {
+          "order": 9,
+          "name": "平石",
+          "active": true
+        },
+        {
+          "order": 10,
+          "name": "乌岩（王家）",
+          "active": true
+        },
+        {
+          "order": 11,
+          "name": "东湾（梅林）",
+          "active": true
+        },
+        {
+          "order": 12,
+          "name": "航天智慧科技城东",
+          "active": true
+        },
+        {
+          "order": 13,
+          "name": "象保合作区",
+          "active": true
+        },
+        {
+          "order": 14,
+          "name": "大旗头",
+          "active": true
+        },
+        {
+          "order": 15,
+          "name": "石浦科技园区",
+          "active": true
+        },
+        {
+          "order": 16,
+          "name": "马盘",
+          "active": true
+        },
+        {
+          "order": 17,
+          "name": "昌国西",
+          "active": true
+        },
+        {
+          "order": 18,
+          "name": "三角牌（昌国）",
+          "active": true
+        },
+        {
+          "order": 19,
+          "name": "昌国南",
+          "active": true
+        },
+        {
+          "order": 20,
+          "name": "五新",
+          "active": true
+        },
+        {
+          "order": 21,
+          "name": "石浦东站",
+          "active": true
+        },
+        {
+          "order": 22,
+          "name": "象二中",
+          "active": true
+        },
+        {
+          "order": 23,
+          "name": "昌锦家园",
+          "active": true
+        },
+        {
+          "order": 24,
+          "name": "塘头港",
+          "active": true
+        },
+        {
+          "order": 25,
+          "name": "海丰广场",
+          "active": true
+        },
+        {
+          "order": 26,
+          "name": "星海名都",
+          "active": true
+        },
+        {
+          "order": 27,
+          "name": "延昌",
+          "active": true
+        },
+        {
+          "order": 28,
+          "name": "延昌下道头",
+          "active": true
+        },
+        {
+          "order": 29,
+          "name": "海关码头",
+          "active": true
+        },
+        {
+          "order": 30,
+          "name": "渔师庙",
+          "active": true
+        },
+        {
+          "order": 31,
+          "name": "三湾路",
+          "active": true
+        },
+        {
+          "order": 32,
+          "name": "海军码头",
+          "active": true
+        },
+        {
+          "order": 33,
+          "name": "海峡广场",
+          "active": true
+        },
+        {
+          "order": 34,
+          "name": "渔文化展示馆",
+          "active": true
+        },
+        {
+          "order": 35,
+          "name": "东门码头",
+          "active": true
+        },
+        {
+          "order": 36,
+          "name": "新华书店",
+          "active": true
+        },
+        {
+          "order": 37,
+          "name": "渔丰街",
+          "active": true
+        },
+        {
+          "order": 38,
+          "name": "成人学校",
+          "active": true
+        },
+        {
+          "order": 39,
+          "name": "新港小学",
+          "active": true
+        },
+        {
+          "order": 40,
+          "name": "农业银行",
+          "active": true
+        },
+        {
+          "order": 41,
+          "name": "申菱广场",
+          "active": true
+        },
+        {
+          "order": 42,
+          "name": "派出所",
+          "active": true
+        },
+        {
+          "order": 43,
+          "name": "中心幼儿园",
+          "active": true
+        },
+        {
+          "order": 44,
+          "name": "凤凰桥",
+          "active": true
+        },
+        {
+          "order": 45,
+          "name": "半岛华府",
+          "active": true
+        },
+        {
+          "order": 46,
+          "name": "金色水岸",
+          "active": true
+        },
+        {
+          "order": 47,
+          "name": "北山村",
+          "active": true
+        },
+        {
+          "order": 48,
+          "name": "新台胞医院",
+          "active": true
+        },
+        {
+          "order": 49,
+          "name": "石浦客运中心",
+          "active": true
+        }
+      ]
+    },
+    {
+      "line": "G222路",
+      "direction": 2,
+      "terminal": "大目湾站",
+      "stations": [
+        {
+          "order": 1,
+          "name": "石浦客运中心",
+          "active": true
+        },
+        {
+          "order": 2,
+          "name": "新台胞医院",
+          "active": true
+        },
+        {
+          "order": 3,
+          "name": "北山村",
+          "active": true
+        },
+        {
+          "order": 4,
+          "name": "金色水岸",
+          "active": true
+        },
+        {
+          "order": 5,
+          "name": "半岛华府",
+          "active": true
+        },
+        {
+          "order": 6,
+          "name": "中心幼儿园",
+          "active": true
+        },
+        {
+          "order": 7,
+          "name": "派出所",
+          "active": true
+        },
+        {
+          "order": 8,
+          "name": "申菱广场",
+          "active": true
+        },
+        {
+          "order": 9,
+          "name": "农业银行",
+          "active": true
+        },
+        {
+          "order": 10,
+          "name": "新港小学",
+          "active": true
+        },
+        {
+          "order": 11,
+          "name": "成人学校",
+          "active": true
+        },
+        {
+          "order": 12,
+          "name": "渔丰街",
+          "active": true
+        },
+        {
+          "order": 13,
+          "name": "新华书店",
+          "active": true
+        },
+        {
+          "order": 14,
+          "name": "东门码头",
+          "active": true
+        },
+        {
+          "order": 15,
+          "name": "渔文化展示馆",
+          "active": true
+        },
+        {
+          "order": 16,
+          "name": "海峡广场",
+          "active": true
+        },
+        {
+          "order": 17,
+          "name": "海军码头",
+          "active": true
+        },
+        {
+          "order": 18,
+          "name": "三湾路",
+          "active": true
+        },
+        {
+          "order": 19,
+          "name": "渔师庙",
+          "active": true
+        },
+        {
+          "order": 20,
+          "name": "海关码头",
+          "active": true
+        },
+        {
+          "order": 21,
+          "name": "延昌下道头",
+          "active": true
+        },
+        {
+          "order": 22,
+          "name": "延昌",
+          "active": true
+        },
+        {
+          "order": 23,
+          "name": "星海名都",
+          "active": true
+        },
+        {
+          "order": 24,
+          "name": "海丰广场",
+          "active": true
+        },
+        {
+          "order": 25,
+          "name": "塘头港",
+          "active": true
+        },
+        {
+          "order": 26,
+          "name": "昌锦家园",
+          "active": true
+        },
+        {
+          "order": 27,
+          "name": "象二中",
+          "active": true
+        },
+        {
+          "order": 28,
+          "name": "石浦东站",
+          "active": true
+        },
+        {
+          "order": 29,
+          "name": "五新",
+          "active": true
+        },
+        {
+          "order": 30,
+          "name": "昌国南",
+          "active": true
+        },
+        {
+          "order": 31,
+          "name": "三角牌（昌国）",
+          "active": true
+        },
+        {
+          "order": 32,
+          "name": "昌国西",
+          "active": true
+        },
+        {
+          "order": 33,
+          "name": "马盘",
+          "active": true
+        },
+        {
+          "order": 34,
+          "name": "石浦科技园区",
+          "active": true
+        },
+        {
+          "order": 35,
+          "name": "大旗头",
+          "active": true
+        },
+        {
+          "order": 36,
+          "name": "象保合作区",
+          "active": true
+        },
+        {
+          "order": 37,
+          "name": "航天智慧科技城东",
+          "active": true
+        },
+        {
+          "order": 38,
+          "name": "东湾（梅林）",
+          "active": true
+        },
+        {
+          "order": 39,
+          "name": "乌岩（王家）",
+          "active": true
+        },
+        {
+          "order": 40,
+          "name": "平石岭脚",
+          "active": true
+        },
+        {
+          "order": 41,
+          "name": "王家兰",
+          "active": true
+        },
+        {
+          "order": 42,
+          "name": "腾飞路（西）",
+          "active": false
+        },
+        {
+          "order": 43,
+          "name": "腾飞路（东）",
+          "active": false
+        },
+        {
+          "order": 44,
+          "name": "锦浪科技",
+          "active": true
+        },
+        {
+          "order": 45,
+          "name": "崇军站",
+          "active": true
+        },
+        {
+          "order": 46,
+          "name": "技工学校",
+          "active": true
+        },
+        {
+          "order": 47,
+          "name": "影视学院",
+          "active": true
+        },
+        {
+          "order": 48,
+          "name": "云澜府（居）",
+          "active": true
+        },
+        {
+          "order": 49,
+          "name": "大目湾站",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

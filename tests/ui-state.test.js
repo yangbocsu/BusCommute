@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
+const C=require('../route-core'), db=require('../routes.json'), html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'), js=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+class Element {
+  constructor(tag='div'){this.tagName=tag;this.children=[];this.hidden=false;this.value='';this.attributes={};this.events={};this.className='';this.textContent='';this.classList={toggle(){}}}
+  append(...children){this.children.push(...children)}
+  replaceChildren(...children){this.children=children}
+  setAttribute(k,v){this.attributes[k]=v}
+  addEventListener(k,f){this.events[k]=f}
+  fire(k){this.events[k]?.({preventDefault(){}})}
+}
+const traverse=(root,tag)=>{const all=[];function walk(e){if(e.tagName===tag)all.push(e);e.children.forEach(walk)}walk(root);return all};
+const storageMap=new Map(),storage={getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
+async function boot(){
+  const dom={};for(const match of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g))dom[match[2]]=new Element(match[1]);
+  const window={BusCommuteCore:C,localStorage:storage,addEventListener(){}};
+  const context={window,document:{getElementById:id=>dom[id],createElement:tag=>new Element(tag)},navigator:{onLine:true},location:{protocol:'https:',reload(){}},fetch:async()=>({ok:true,json:async()=>db}),Intl,Date,console};
+  vm.runInNewContext(js,context);await new Promise(r=>setImmediate(r));return dom;
+}
+(async()=>{
+  let d=await boot();assert(d.homePane.hidden&&!d.configPane.hidden);assert.equal(d.origin.value,C.DEFAULT.origin);assert.equal(d.destination.value,C.DEFAULT.destination);assert.equal(d.saveBtn.disabled,false);
+  d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
+  d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert(links[0].href.endsWith('stationorder=25'));assert.equal(traverse(d.cards,'iframe').length,0);
+  d.backBtn.fire('click');assert(traverse(d.cards,'a')[1].href.endsWith('stationorder=44'));assert.equal(traverse(d.cards,'iframe').length,0);
+  d=await boot();assert(!d.homePane.hidden&&d.configPane.hidden);assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,C.DEFAULT.origin);
+  d.settingsBtn.fire('click');d.origin.value='崇军站';d.destination.value='云澜府（居）';d.origin.fire('change');assert.equal(d.goCount.textContent,'2 条');assert.equal(d.backCount.textContent,'0 条');assert.equal(d.saveBtn.disabled,false);d.configForm.fire('submit');
+  d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,2);d.backBtn.fire('click');assert.equal(traverse(d.cards,'a').length,0);
+  d.goBtn.fire('click');d.modeToggle.fire('click');assert.equal(traverse(d.cards,'iframe').length,2);
+  d=await boot();d.goBtn.fire('click');assert.equal(traverse(d.cards,'iframe').length,0);assert.equal(d.tripTitle.textContent,'崇军站 → 云澜府（居）');
+  d.settingsBtn.fire('click');d.defaultBtn.fire('click');assert.equal(d.origin.value,C.DEFAULT.origin);d.cancelBtn.fire('click');assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,'崇军站');
+  console.log('PASS UI state: setup → save → query → reopen → edit → one-way → manual embed → restart stable → cancel');
+})().catch(e=>{console.error(e);process.exit(1)});
