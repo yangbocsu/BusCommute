@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a41">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="通勤公交">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>象山公交通勤助手</title>
+<style>
+:root{color-scheme:light;--ink:#142d43;--muted:#64798c;--surface:#fff;--bg:#edf3f7;--blue:#136eab;--border:#dbe5ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+main{max-width:540px;margin:auto;padding:0 14px max(22px,env(safe-area-inset-bottom))}
+header{margin:0 -14px;padding:calc(18px + env(safe-area-inset-top)) 18px 19px;background:#102a41;color:white;border-radius:0 0 19px 19px}
+.kicker{display:flex;align-items:center;justify-content:space-between;color:#9ec8df;font-size:12px;letter-spacing:.12em}.pill{font-size:11px;letter-spacing:0;border:1px solid #41627b;padding:4px 8px;border-radius:15px}
+h1{font-size:26px;margin:8px 0 4px;font-weight:800;letter-spacing:-.04em}header p{font-size:13px;color:#c4d9e6;margin:4px 0 0}
+input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#dce6ee;padding:5px;border-radius:15px;margin:13px 0}
+.tabs label{cursor:pointer;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:47px;font-weight:750;color:#466477}
+#go:checked~.tabs label[for=go],#back:checked~.tabs label[for=back]{background:#fff;color:#0e5790;box-shadow:0 2px 5px #152e4414}
+#go:focus-visible~.tabs label[for=go],#back:focus-visible~.tabs label[for=back]{outline:3px solid #47a5dc}
+#go:checked~#outbound,#back:checked~#inbound{display:block}.direction{display:none}
+.trip{padding:3px 3px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.stops{font-weight:750;font-size:16px;line-height:1.45}.stops small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:3px}
+button,a{font:inherit;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #67b4f0;outline-offset:2px}
+.refresh{border:1px solid #cbd8e2;color:#285e83;background:white;padding:0 11px;border-radius:10px;min-height:44px;white-space:nowrap;cursor:pointer;font-size:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:11px;overflow:hidden;box-shadow:0 3px 8px #102a4108}
+.card-head{padding:11px 12px;display:flex;align-items:center;gap:10px}
+.route{border-radius:11px;padding:8px 10px;min-width:69px;background:#126eab;color:white;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;text-align:center}.route.green{background:#087f75}
+.info{flex:1;min-width:0}.info strong{font-size:15px;display:block;line-height:1.4}.info small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.link{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:10px;background:#e9f2fa;color:#155e91;font-weight:750;padding:0 10px;font-size:12px;white-space:nowrap}
+.live{border-top:1px solid var(--border);background:#f8fafb;position:relative}
+iframe{width:100%;height:270px;border:0;display:block;background:white}
+.frame-note{padding:7px 12px;color:#607789;font-size:11px;background:#f8fafb}
+.status{font-size:12px;color:#577185;line-height:1.5;margin:10px 2px 6px;display:flex;gap:8px;align-items:center}.dot{width:8px;height:8px;border-radius:50%;background:#278b77;flex:none}.offline .dot{background:#d78339}.offline iframe{display:none}.offline .frame-note{color:#a75518}
+footer{font-size:11px;color:#768a99;line-height:1.65;padding:5px 2px 0}footer a{color:#285e83}
+@media(max-width:360px){main{padding-left:10px;padding-right:10px}header{margin:0 -10px}.route{min-width:60px;font-size:20px}.card-head{gap:7px;padding:9px}.info strong{font-size:13px}.link{padding:0 7px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e3eef8;--muted:#9eb0c0;--surface:#192b3a;--bg:#101c27;--border:#324654}.tabs{background:#243744}.tabs label{color:#b1c9da}#go:checked~.tabs label[for=go],#back:checked~.tabs label[for=back]{background:#365269;color:white}.refresh{background:#273c4d;color:#dbedf8;border-color:#435c70}.link{background:#2b4a63;color:#cdeaff}.live,.frame-note{background:#223442;color:#b0c7d8}.status,footer{color:#9ab3c6}footer a{color:#a6d7f5}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker"><span>XIANGSHAN · COMMUTE</span><span class="pill">通勤专用</span></div><h1>我的公交</h1><p>130 路 / G222 路 · 云澜府（居） ↔ 锦浪科技</p></header>
+<input type="radio" name="dir" id="go" checked aria-label="上班，家到公司">
+<input type="radio" name="dir" id="back" aria-label="下班，公司到家">
+<nav class="tabs" aria-label="通勤方向"><label for="go">☀︎ 上班</label><label for="back">☾ 下班</label></nav>
+<section id="outbound" class="direction" aria-label="上班公交">
+<div class="trip"><div class="stops">云澜府（居） → 锦浪科技<small>候车站：云澜府（居）</small></div><button class="refresh" type="button">↻ 刷新两路</button></div>
+<article class="card"><div class="card-head"><div class="route">130</div><div class="info"><strong>开往 金通路首末站</strong><small>第25站上车 · 第28站下车</small></div><a class="link" href="https://h5.mygolbs.com/line.html?linename=130%25E8%25B7%25AF&amp;direction=1&amp;stationorder=25" target="_blank" rel="noopener">官网直达</a></div><div class="live"><iframe title="130路上班实时到站" data-src="https://h5.mygolbs.com/line.html?linename=130%25E8%25B7%25AF&amp;direction=1&amp;stationorder=25"></iframe><div class="frame-note">官网实时页面 · 可左右滑动查看车辆和站点</div></div></article>
+<article class="card"><div class="card-head"><div class="route green">G222</div><div class="info"><strong>开往 石浦客运中心</strong><small>第2站上车 · 第5站下车</small></div><a class="link" href="https://h5.mygolbs.com/line.html?linename=G222%25E8%25B7%25AF&amp;direction=1&amp;stationorder=2" target="_blank" rel="noopener">官网直达</a></div><div class="live"><iframe title="G222路上班实时到站" data-src="https://h5.mygolbs.com/line.html?linename=G222%25E8%25B7%25AF&amp;direction=1&amp;stationorder=2"></iframe><div class="frame-note">官网实时页面 · 可左右滑动查看车辆和站点</div></div></article>
+</section>
+<section id="inbound" class="direction" aria-label="下班公交">
+<div class="trip"><div class="stops">锦浪科技 → 云澜府（居）<small>候车站：锦浪科技</small></div><button class="refresh" type="button">↻ 刷新两路</button></div>
+<article class="card"><div class="card-head"><div class="route">130</div><div class="info"><strong>开往 客运东站</strong><small>第3站上车 · 第7站下车</small></div><a class="link" href="https://h5.mygolbs.com/line.html?linename=130%25E8%25B7%25AF&amp;direction=2&amp;stationorder=3" target="_blank" rel="noopener">官网直达</a></div><div class="live"><iframe title="130路下班实时到站" data-src="https://h5.mygolbs.com/line.html?linename=130%25E8%25B7%25AF&amp;direction=2&amp;stationorder=3"></iframe><div class="frame-note">官网实时页面 · 可左右滑动查看车辆和站点</div></div></article>
+<article class="card"><div class="card-head"><div class="route green">G222</div><div class="info"><strong>开往 大目湾站</strong><small>第44站上车 · 第48站下车</small></div><a class="link" href="https://h5.mygolbs.com/line.html?linename=G222%25E8%25B7%25AF&amp;direction=2&amp;stationorder=44" target="_blank" rel="noopener">官网直达</a></div><div class="live"><iframe title="G222路下班实时到站" data-src="https://h5.mygolbs.com/line.html?linename=G222%25E8%25B7%25AF&amp;direction=2&amp;stationorder=44"></iframe><div class="frame-note">官网实时页面 · 可左右滑动查看车辆和站点</div></div></article>
+</section>
+<div class="status" role="status"><span class="dot"></span><span id="status">如果未显示实时页面，请点「官网直达」。</span></div>
+<noscript><style>iframe,.refresh{display:none}</style><p>当前预览不支持网页脚本，请点击每条线路的「官网直达」查询。</p></noscript>
+<footer>可添加到 iPhone 主屏幕；实时车辆和预计到站时间需要网络。数据由掌上公交提供，若内嵌区域空白或无法更新，请点击「官网直达」，不会再次要求输入线路和站点。<br>线路及站序核验：2026-12-13 · <a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001">原始查询网站</a></footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  var go=document.getElementById('go'),back=document.getElementById('back'),status=document.getElementById('status');
+  function current(){return document.getElementById(go.checked?'outbound':'inbound')}
+  function load(){
+    var online=navigator.onLine!==false;
+    document.body.classList.toggle('offline',!online);
+    document.querySelectorAll('iframe').forEach(function(frame){
+      if(!online||!current().contains(frame)){frame.removeAttribute('src')}
+      else if(frame.getAttribute('src')!==frame.dataset.src){frame.src=frame.dataset.src}
+    });
+    status.textContent=online?'正在连接官网实时页面 · 如未显示请点官网直达':'当前无网络，无法获取实时到站数据；联网后自动尝试查询。';
+  }
+  function refresh(){
+    if(navigator.onLine===false){load();return}
+    current().querySelectorAll('iframe').forEach(function(frame){frame.src=frame.dataset.src});
+    status.textContent='已重新请求官网 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  }
+  var hour;
+  try{hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date()))}catch(e){hour=new Date().getHours()}
+  if(hour>=12)back.checked=true;
+  go.addEventListener('change',load);back.addEventListener('change',load);
+  document.querySelectorAll('.refresh').forEach(function(b){b.addEventListener('click',refresh)});
+  window.addEventListener('online',load);window.addEventListener('offline',load);
+  load();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
