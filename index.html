@@ -19,13 +19,25 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .trip{margin:14px 2px}.trip strong{font-size:18px;line-height:1.5}.trip small{display:block;color:var(--muted);font-size:13px;margin-top:4px}.route-card{margin-bottom:11px;overflow:hidden}.route-head{display:flex;align-items:center;gap:11px;padding:14px}.route-badge{min-width:72px;padding:10px 8px;background:var(--blue);color:#fff;text-align:center;font-weight:800;font-size:23px;border-radius:11px;letter-spacing:-.03em}.route-badge.teal{background:var(--teal)}.route-info{flex:1;min-width:0}.route-info strong{font-size:15px;line-height:1.4;display:block}.route-info small{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}.direct{display:flex;min-height:46px;align-items:center;justify-content:center;background:var(--soft);color:var(--blue);font-weight:750;text-decoration:none;border-radius:10px;padding:0 11px;font-size:14px;white-space:nowrap}.card-note{padding:9px 14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}.empty{padding:24px 16px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:6px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}.network{font-size:13px;color:var(--muted);margin:10px 2px;line-height:1.5}footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}footer a{color:var(--blue)}
 @media(max-width:360px){main{padding-left:10px;padding-right:10px}header{margin-left:-10px;margin-right:-10px}.route-head{padding:10px;gap:8px}.route-badge{min-width:60px;font-size:20px}.direct{font-size:12px;padding:0 8px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101c27;--surface:#192b3a;--ink:#e3eef8;--muted:#a8bfcd;--border:#324654;--blue:#83caff;--soft:#263e52;--teal:#087f75;--warn:#f0b67d}.tabs{background:#243744}.tab{color:#b1c9da}.primary,.route-badge{background:#136eab;border-color:#136eab}.route-badge.teal{background:#087f75}}
+
+.stats{display:flex;flex-wrap:wrap;gap:5px 20px;border-top:1px solid #345069;padding-top:12px;margin:13px 0 -4px;color:#bed7e7;font-size:14px}
+.stats span{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
+.stats b{color:white;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.2}
+.stats svg{align-self:center;color:#9cdcd7;flex:none}
+#statNote{width:100%;font-size:13px;color:#bed7e7}
+#statNote:empty{display:none}
 </style>
 <script defer src="./route-core.js"></script>
 <script defer src="./app.js"></script>
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V1.4</span></div><div class="top"><h1>我的公交</h1><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p></header>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V1.5</span></div><div class="top"><h1>我的公交</h1><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<div class="stats" role="group" aria-label="全站累计统计">
+<span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
+<span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
+<div id="statNote" role="status"></div>
+</div></header>
 <div id="loading" class="panel" role="status"><strong>正在读取线路数据库…</strong><p class="hint">仅首次加载需要网络。</p></div>
 <section id="errorPane" class="panel" hidden role="alert"><h2>无法加载线路数据库</h2><p id="loadError"></p><button class="primary" id="retryBtn" type="button">重新加载</button></section>
 <section id="configPane" class="panel" hidden aria-labelledby="configTitle">
@@ -47,7 +59,8 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <p class="network" id="homeStatus" role="status"></p>
 </section>
 <noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001">打开原始公交查询网站</a></p></div></noscript>
-<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001" target="_self">原始公交查询网站</a></footer>
+<footer id="footer">同一浏览器计一位访客，每点击一次「实时查询」计一次使用。<br>线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001" target="_self">原始公交查询网站</a></footer>
 </main>
+<script defer src="./counter.js"></script>
 </body>
 </html>
