@@ -31,27 +31,13 @@
   if(/^query:[a-f0-9]{32}$/.test(pending)&&!queue.includes(pending)){
     queue.push(pending);save('queue',JSON.stringify(queue));save('pending','');
   }
-  const ready=new Set(), errors=new Map(), working=new Set();
+  const ready=new Set(), working=new Set();
   let refreshing=false,last=0,retryTimer,attempt=0;
   function paint(){
     for(const n of names){
-      const v=counts.public[n]??(ready.has('original')?0:undefined);
+      const v=counts.public[n]??0;
       $(n).textContent=valid(v)?(v+counts.original[n]).toLocaleString('zh-CN'):'—';
     }
-    const note=$('statNote'), retry=$('statRetry');
-    const full=ready.size===3, have=names.every(n=>valid(counts.public[n]));
-    let status='';
-    if(navigator.onLine===false)status=have?'离线 · 上次同步的数据':'离线 · 联网后自动同步';
-    else if(refreshing&&!ready.size)status=have?'正在更新上次统计…':'正在同步统计…';
-    else if(!full){
-      const reason=[...errors.values()][0]||'等待同步';
-      if(ready.has('visitors')&&ready.has('uses'))status='历史部分为上次同步值';
-      else if(ready.has('original'))status='部分统计未更新 · '+reason;
-      else status=have?'部分数据未更新 · '+reason:'统计'+reason;
-    }
-    if(queue.length>0&&!working.size)status+=(status?' · ':'')+queue.length+' 次待同步';
-    note.textContent=status;
-    retry.hidden=(!status||refreshing||navigator.onLine===false);
   }
   function merge(source,part){
     for(const n of names)if(valid(part[n]))counts[source][n]=Math.max(counts[source][n]||0,part[n]);
@@ -82,11 +68,10 @@
         if(!valid(d.value))throw Error('响应异常');
         merge('public',{[channel]:d.value});
       }
-      ready.add(channel);errors.delete(channel);
+      ready.add(channel);
       return true;
-    }catch(e){
+    }catch{
       ready.delete(channel);
-      errors.set(channel,e.name==='AbortError'?'连接超时':/^(服务错误|响应异常)/.test(e.message)?e.message:'连接失败');
       return false;
     }
   }
@@ -136,7 +121,6 @@
     const q='query:'+random();queue.push(q);save('queue',JSON.stringify(queue));
     void send(q);
   },{capture:true,passive:true});
-  $('statRetry').addEventListener('click',()=>{attempt=0;return refresh()});
   window.addEventListener('online',refresh);
   window.addEventListener('offline',paint);
   window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
