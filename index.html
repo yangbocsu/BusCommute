@@ -24,7 +24,7 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .stats span{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
 .stats b{color:white;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.2}
 .stats svg{align-self:center;color:#9cdcd7;flex:none}
-#statNote{width:100%;font-size:13px;color:#bed7e7}
+#statLine{width:100%;display:flex;align-items:center;gap:12px}#statLine:has(#statNote:empty):has([hidden]){display:none}#statRetry{border:1px solid #52758c;background:transparent;color:white;min-height:36px;padding:0 10px;border-radius:10px;font-size:14px}#statNote{flex:1;font-size:13px;color:#bed7e7}
 #statNote:empty{display:none}
 </style>
 <script defer src="./route-core.js"></script>
@@ -32,11 +32,11 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V1.5</span></div><div class="top"><h1>我的公交</h1><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V1.6</span></div><div class="top"><h1>我的公交</h1><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
 <div class="stats" role="group" aria-label="全站累计统计">
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
-<div id="statNote" role="status"></div>
+<div id="statLine"><div id="statNote" role="status"></div><button hidden id="statRetry" type="button">重试统计</button></div>
 </div></header>
 <div id="loading" class="panel" role="status"><strong>正在读取线路数据库…</strong><p class="hint">仅首次加载需要网络。</p></div>
 <section id="errorPane" class="panel" hidden role="alert"><h2>无法加载线路数据库</h2><p id="loadError"></p><button class="primary" id="retryBtn" type="button">重新加载</button></section>
@@ -59,8 +59,8 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <p class="network" id="homeStatus" role="status"></p>
 </section>
 <noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001">打开原始公交查询网站</a></p></div></noscript>
-<footer id="footer">同一浏览器计一位访客，每点击一次「实时查询」计一次使用。<br>线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001" target="_self">原始公交查询网站</a></footer>
+<footer id="footer">同一浏览器按一位访客估算，每点击一次「实时查询」计一次使用。<br>线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001" target="_self">原始公交查询网站</a></footer>
 </main>
-<script defer src="./counter.js"></script>
+<script defer src="./counter.js?v=16"></script>
 </body>
 </html>

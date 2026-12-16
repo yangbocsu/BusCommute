@@ -1,38 +1,57 @@
 const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs');
 const src=fs.readFileSync(require.resolve('../counter.js'),'utf8');
-const db=new Map(),visitors=new Set(),uses=new Set(),requests=[];
+const store=new Map(),requests=[],seen=new Set();
+const prefix='BusCommute.counter.v1.';
+let extra={visitors:0,uses:0}, original={visitors:1,uses:2};
 const tick=()=>new Promise(r=>setImmediate(r));
-function boot({offline=false,fail=false,denied=false}={}){
-  const elements={visitors:{},uses:{},statNote:{}},handlers={};
-  const listen=(name,fn)=>handlers[name]=fn;
+function boot(cfg={}){
+  const handlers={},listen=(n,fn)=>handlers[n]=fn;
+  const elements={visitors:{},uses:{},statNote:{},statRetry:{addEventListener:(n,fn)=>handlers.retry=fn}};
   const context={
     location:{origin:'https://yangbocsu.github.io',pathname:'/BusCommute/'},
     document:{getElementById:i=>elements[i],addEventListener:listen},window:{addEventListener:listen},
-    localStorage:{getItem:k=>{if(denied)throw Error();return db.get(k)??null},setItem:(k,v)=>{if(denied)throw Error();db.set(k,v)}},
-    navigator:{onLine:!offline},crypto,AbortController,setTimeout,clearTimeout,setInterval(){},
+    localStorage:{getItem:k=>{if(cfg.denied)throw Error();return store.get(k)??null},setItem:(k,v)=>{if(cfg.denied)throw Error();store.set(k,v)}},
+    navigator:{onLine:!cfg.offline},crypto,AbortController,setTimeout:()=>1,clearTimeout(){},setInterval(){},
     fetch:async (url,opt)=>{
-      requests.push(opt);assert.equal(opt.credentials,'omit');assert.equal(opt.referrerPolicy,'no-referrer');
-      if(opt.body){
-        assert.match(opt.body,/^(query|visit):[0-9a-f]{32}$/);
-        (opt.body.startsWith('visit:')?visitors:uses).add(opt.body);
+      requests.push({url,opt});
+      assert.equal(opt.credentials,'omit');assert.equal(opt.referrerPolicy,'no-referrer');
+      if(url.includes('chatgpt.site')){
+        if(cfg.noLegacy)throw Error();
+        if(opt.body&&!seen.has(opt.body)){seen.add(opt.body);original[opt.body.startsWith('visit:')?'visitors':'uses']++}
+        return {ok:true,json:async()=>({...original})};
       }
-      if(fail)throw Error();
-      return {ok:true,json:async()=>({visitors:visitors.size,uses:uses.size})};
+      assert.equal(opt.body,undefined);
+      const match=url.match(/^https:\/\/abacus\.jasoncameron\.dev\/(get|hit)\/buscommute-[a-z0-9-]+\/(visitors|uses)\?t=\d+$/);
+      assert.ok(match);
+      if(cfg.noPublic)throw Error();
+      const [,op,n]=match;
+      if(op==='hit'){assert.ok(opt.keepalive);extra[n]++}
+      if(!extra[n])return {status:404,ok:false,json:async()=>({error:'Key not found'})};
+      return {ok:true,json:async()=>({value:extra[n]})};
     }};
   vm.runInNewContext(src,context);
-  return {elements,handlers,click:(yes=true)=>handlers.click({target:{closest:sel=>yes&&sel==='#cards a.direct'}})};
+  return {elements,handlers,context,click:(yes=true)=>handlers.click({target:{closest:sel=>yes&&sel==='#cards a.direct'}})};
 }
 (async()=>{
-  let d=boot();await tick();assert.equal(d.elements.visitors.textContent,'1');
-  d.click(false);assert.equal(uses.size,0);
-  d.click();d.click();await tick();assert.equal(d.elements.uses.textContent,'2');
-  assert.equal(requests.at(-1).keepalive,true);
-  d=boot();await tick();assert.equal(visitors.size,1);assert.equal(uses.size,2);
-  d=boot({fail:true});d.click();await tick();assert.ok(d.elements.statNote.textContent.includes('上次'));
-  d=boot();await tick();assert.equal(uses.size,3);assert.equal(d.elements.uses.textContent,'3');
-  let n=requests.length;d=boot({offline:true});d.click();await tick();assert.equal(requests.length,n);
-  assert.equal(d.elements.visitors.textContent,'1');
-  db.clear();d=boot({denied:true});await tick();assert.equal(visitors.size,1);
-  d=boot();await tick();assert.equal(d.elements.visitors.textContent,'2');
-  console.log('PASS browser identity, click, refresh, failed request replay, offline, storage denial and privacy');
+  const cfg={noLegacy:true};
+  let d=boot(cfg);await tick();
+  assert.equal(d.elements.visitors.textContent,'2');assert.equal(d.elements.uses.textContent,'2');
+  d.click(false);d.click();d.click();await tick();
+  assert.equal(d.elements.uses.textContent,'4');assert.deepEqual(extra,{visitors:1,uses:2});
+  d=boot(cfg);await tick();assert.equal(extra.visitors,1);
+  let n=requests.length;d=boot({offline:true});d.click();d.click();await tick();assert.equal(requests.length,n);
+  assert.equal(d.elements.visitors.textContent,'2');
+  d.context.navigator.onLine=true;await d.handlers.online();await tick();assert.equal(extra.uses,4);
+  await d.handlers.retry();assert.equal(extra.uses,4);
+  store.clear();d=boot({noPublic:true});await tick();assert.equal(original.visitors,2);
+  d.click();await tick();assert.equal(original.uses,3);assert.equal(d.elements.uses.textContent,'3');
+  d=boot();await tick();assert.equal(d.elements.uses.textContent,'7');assert.equal(d.elements.visitors.textContent,'3');
+  store.clear();const outage={noLegacy:true,noPublic:true};d=boot(outage);await tick();assert.equal(d.elements.visitors.textContent,'—');assert.equal(d.elements.statRetry.hidden,false);
+  d.click();d.click();await tick();
+  outage.noPublic=false;await d.handlers.retry();await tick();
+  assert.equal(extra.uses,6);assert.equal(extra.visitors,2);
+  store.clear();store.set(prefix+'id','a'.repeat(32));store.set(prefix+'totals',JSON.stringify(original));
+  d=boot();await tick();assert.equal(extra.visitors,2);
+  d=boot({denied:true});await tick();assert.equal(extra.visitors,2);
+  console.log('PASS blocked domains, migration, offline queue, normal clicks, retry, storage denial, refresh and anonymity');
 })().catch(e=>{console.error(e);process.exitCode=1});
