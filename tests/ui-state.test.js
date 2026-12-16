@@ -19,13 +19,23 @@ async function boot(){
 }
 (async()=>{
   let d=await boot();assert(d.homePane.hidden&&!d.configPane.hidden);assert.equal(d.origin.value,C.DEFAULT.origin);assert.equal(d.destination.value,C.DEFAULT.destination);assert.equal(d.saveBtn.disabled,false);
+  assert.equal(d.origin.value,'客运东站');assert.equal(d.destination.value,'金通路首末站');
+  const values=()=>d.origin.children.map(x=>x.value);
+  assert(!values().includes('石浦客运中心'));assert(values().includes('崇军站'));
+  d.lineG222.fire('click');assert(!values().includes('客运东站'));assert(values().includes('石浦客运中心'));assert(d.saveBtn.disabled);
+  d.origin.value='云澜府（居）';d.destination.value='锦浪科技';d.origin.fire('change');
+  d.line130.fire('click');assert.equal(d.origin.value,'云澜府（居）');d.lineG222.fire('click');
   d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
   d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert(links[0].href.endsWith('stationorder=25'));assert(links.every(a=>a.target==='_self'));assert.equal(traverse(d.cards,'iframe').length,0);
   d.backBtn.fire('click');assert(traverse(d.cards,'a')[1].href.endsWith('stationorder=44'));assert.equal(traverse(d.cards,'iframe').length,0);
-  d=await boot();assert(!d.homePane.hidden&&d.configPane.hidden);assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,C.DEFAULT.origin);
-  d.settingsBtn.fire('click');d.origin.value='崇军站';d.destination.value='云澜府（居）';d.origin.fire('change');assert.equal(d.goCount.textContent,'2 条');assert.equal(d.backCount.textContent,'0 条');assert.equal(d.saveBtn.disabled,false);d.configForm.fire('submit');
+  d=await boot();assert(!d.homePane.hidden&&d.configPane.hidden);assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,'云澜府（居）');
+  d.settingsBtn.fire('click');assert.equal(d.lineG222.attributes['aria-pressed'],'true');d.origin.value='崇军站';d.destination.value='云澜府（居）';d.origin.fire('change');assert.equal(d.goCount.textContent,'2 条');assert.equal(d.backCount.textContent,'0 条');assert.equal(d.saveBtn.disabled,false);d.configForm.fire('submit');
   d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,2);d.backBtn.fire('click');assert.equal(traverse(d.cards,'a').length,0);
   d=await boot();d.goBtn.fire('click');assert.equal(traverse(d.cards,'iframe').length,0);assert.equal(d.tripTitle.textContent,'崇军站 → 云澜府（居）');
   d.settingsBtn.fire('click');d.defaultBtn.fire('click');assert.equal(d.origin.value,C.DEFAULT.origin);d.cancelBtn.fire('click');assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,'崇军站');
+  storageMap.set(C.STORAGE_KEY,JSON.stringify({schemaVersion:1,origin:'大目湾站',destination:'石浦客运中心'}));
+  d=await boot();d.settingsBtn.fire('click');assert.equal(d.lineG222.attributes['aria-pressed'],'true');
+  d.defaultBtn.fire('click');assert.equal(d.line130.attributes['aria-pressed'],'true');d.configForm.fire('submit');
+  d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,1);assert.equal(d.tripTitle.textContent,'客运东站 → 金通路首末站');
   console.log('PASS UI state: setup → save → query → reopen → edit → one-way → restart stable → cancel');
 })().catch(e=>{console.error(e);process.exit(1)});

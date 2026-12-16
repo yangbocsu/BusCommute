@@ -5,7 +5,7 @@
   else root.BusCommuteCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const SCHEMA=1, STORAGE_KEY='buscommute.config.v1', DEFAULT=Object.freeze({schemaVersion:SCHEMA,origin:'云澜府（居）',destination:'锦浪科技'});
+  const SCHEMA=1, STORAGE_KEY='buscommute.config.v1', DEFAULT=Object.freeze({schemaVersion:SCHEMA,origin:'客运东站',destination:'金通路首末站'});
   function normalize(s){return String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/︵/g,'(').replace(/︶/g,')').toLowerCase()}
   function validateCatalog(db){
     if(!db||db.schemaVersion!==1||!Array.isArray(db.routes)||!db.routes.length)throw new Error('线路数据库格式无效');
@@ -46,7 +46,9 @@
     const origin=canonical(db,config.origin),destination=canonical(db,config.destination);
     if(!origin||!destination||normalize(origin)===normalize(destination))return null;
     if(!match(db,origin,destination).length&&!match(db,destination,origin).length)return null;
-    return {schemaVersion:SCHEMA,origin,destination};
+    const saved={schemaVersion:SCHEMA,origin,destination};
+    if(db.routes.some(r=>r.line===config.line))saved.line=config.line;
+    return saved;
   }
   function readConfig(db,storage){
     try{const value=storage.getItem(STORAGE_KEY);return {config:value?validateConfig(db,JSON.parse(value)):null,persistent:true,error:value&&!validateConfig(db,JSON.parse(value))?'原配置无效，请重新设置。':''}}
