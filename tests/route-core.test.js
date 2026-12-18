@@ -25,6 +25,17 @@ test('Chinese parenthesis normalization',()=>assert.equal(C.match(db,'云澜府 
 test('catalog validation rejects missing or corrupted order',()=>{assert.throws(()=>C.validateCatalog({}));const clone=structuredClone(db);clone.routes[0].stations[1].order=99;assert.throws(()=>C.validateCatalog(clone))});
 test('first launch storage empty',()=>assert.equal(C.readConfig(db,memory()).config,null));
 test('save, reopen, and edit persisted config',()=>{const s=memory();assert.equal(C.saveConfig(db,s,C.DEFAULT).persistent,true);assert.deepEqual(C.readConfig(db,s).config,C.DEFAULT);const changed={schemaVersion:1,origin:'客运东站',destination:'金通路首末站'};assert(C.saveConfig(db,s,changed).persistent);assert.deepEqual(C.readConfig(db,s).config,changed)});
+test('query mode preferences and legacy configuration',()=>{
+  const s=memory(),cfg={...C.DEFAULT,line:'130路'};
+  for(const queryMode of ['inline','direct']){
+    C.saveConfig(db,s,{...cfg,queryMode});
+    assert.deepEqual(C.readConfig(db,s).config,{...cfg,queryMode});
+  }
+  for(const queryMode of [undefined,null,'bad']){
+    s.setItem(C.STORAGE_KEY,JSON.stringify({...cfg,queryMode}));
+    assert.deepEqual(C.readConfig(db,s).config,cfg);
+  }
+});
 test('invalid storage does not crash',()=>{const s=memory();s.setItem(C.STORAGE_KEY,'x');assert.equal(C.readConfig(db,s).config,null);s.setItem(C.STORAGE_KEY,JSON.stringify({schemaVersion:999,origin:home,destination:work}));assert.equal(C.readConfig(db,s).config,null)});
 test('invalid edit does not overwrite saved configuration',()=>{const s=memory();C.saveConfig(db,s,C.DEFAULT);assert.equal(C.saveConfig(db,s,{schemaVersion:1,origin:home,destination:home}).config,null);assert.deepEqual(C.readConfig(db,s).config,C.DEFAULT)});
 test('unavailable storage gracefully allows session use',()=>{const s={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};assert.equal(C.readConfig(db,s).config,null);const result=C.saveConfig(db,s,C.DEFAULT);assert.equal(result.persistent,false);assert.deepEqual(result.config,C.DEFAULT)});

@@ -24,15 +24,22 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .stats span{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
 .stats b{color:white;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.2}
 .stats svg{align-self:center;color:#9cdcd7;flex:none}
+.query-mode{margin:15px 0;padding:0;min-width:0;border:0}
+.query-mode legend{padding:0;font-size:14px;font-weight:700}
+.query-mode .tabs{margin:7px 0}
+.query-mode label{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;cursor:pointer}
+.query-mode input{width:16px;min-height:0;height:16px;margin:0;padding:0;accent-color:var(--blue)}
+.query-mode label:has(:checked){color:var(--blue);background:var(--surface);box-shadow:0 2px 5px #152e4414}
+@media(max-width:360px){.query-mode label{font-size:13px;gap:4px}}
 </style>
 <link rel="stylesheet" href="./query.css?v=21">
-<script defer src="./route-core.js?v=18"></script>
+<script defer src="./route-core.js?v=211"></script>
 <script defer src="./query.js?v=21"></script>
-<script defer src="./app.js?v=21"></script>
+<script defer src="./app.js?v=211"></script>
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V2.1</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V2.1.1</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
 <div class="stats" role="group" aria-label="全站累计统计">
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
@@ -42,6 +49,14 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <section id="configPane" class="panel" hidden aria-labelledby="configTitle">
 <h2 id="configTitle">通勤设置</h2><p class="hint">按线路筛选站点，保存后首页显示所有可直达的公交。</p>
 <form id="configForm">
+<fieldset class="query-mode" aria-describedby="modeHint">
+  <legend>实时查询方式</legend>
+  <div class="tabs">
+    <label class="tab"><input type="radio" name="queryMode" value="direct" id="directMode" checked>直接跳转官网</label>
+    <label class="tab"><input type="radio" name="queryMode" value="inline" id="inlineMode">内嵌查询</label>
+  </div>
+  <p class="hint" id="modeHint">默认直接打开候车站。若官网自动返回，可改用内嵌查询，先加载象山公交。</p>
+</fieldset>
 <div class="tabs" role="group" aria-label="按线路筛选站点" style="margin-top:12px">
 <button type="button" class="tab" id="line130" aria-pressed="true">130路</button>
 <button type="button" class="tab" id="lineG222" aria-pressed="false">G222路</button>

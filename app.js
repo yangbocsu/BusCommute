@@ -40,7 +40,7 @@
     $('originSearch').value='';$('destinationSearch').value='';
     fill($('origin'),$('originSearch'),origin);fill($('destination'),$('destinationSearch'),destination);preview();
   }
-  function selections(){return {schemaVersion:C.SCHEMA,line:selectedLine,origin:$('origin').value,destination:$('destination').value}}
+  function selections(){return {schemaVersion:C.SCHEMA,line:selectedLine,queryMode:$('inlineMode').checked?'inline':'direct',origin:$('origin').value,destination:$('destination').value}}
   function preview(){
     const q=selections(),same=C.normalize(q.origin)===C.normalize(q.destination);
     const go=C.match(db,q.origin,q.destination),back=C.match(db,q.destination,q.origin);
@@ -57,9 +57,11 @@
   function showConfig(){
     $('cards').replaceChildren();$('homePane').hidden=true;$('configPane').hidden=false;$('settingsBtn').hidden=true;
     $('cancelBtn').hidden=!config;const q=config||C.DEFAULT;
+    $('directMode').checked=q.queryMode!=='inline';
+    $('inlineMode').checked=q.queryMode==='inline';
     const options=[...C.match(db,q.origin,q.destination),...C.match(db,q.destination,q.origin)];
     selectLine(options.find(r=>r.line===q.line)?.line||options[0].line,q.origin,q.destination);
-    $('subtitle').textContent='首次配置或修改通勤站点';
+    $('subtitle').textContent='设置通勤站点和实时查询方式';
     if(storageNotice&&!config)$('configMessage').textContent=storageNotice+' '+$('configMessage').textContent;
   }
   function renderHome(){
@@ -74,22 +76,31 @@
     if(!matches.length){
       const empty=el('div','panel empty');empty.append(el('strong','','当前方向暂无直达公交'),el('div','','可切换往返方向或修改起终点。'));cards.append(empty);
     }
+    const inline=config.queryMode==='inline';
     for(const route of matches){
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
       const info=el('div','route-info');info.append(el('strong','','开往 '+route.terminal),el('small','','第'+route.start.order+'站上车 · 第'+route.end.order+'站下车'));
-      const direct=el('a','direct','实时查询');direct.href=window.BusQuery?.cityUrl(route.line.replace(/路$/,'')) || 'https://h5.mygolbs.com/index.html?areacode=xiangshan001';direct.target='_self';
-      direct.addEventListener('click',event=>{
-        if(!window.BusQuery || !$('queryPanel').showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
-        event.preventDefault();
-        window.BusQuery.open(route);
-      });
+      const direct=el('a','direct','实时查询');
+      direct.target='_self';
+      direct.href=route.url;
+      if(inline){
+        direct.href=window.BusQuery?.cityUrl(route.line.replace(/路$/,'')) || 'https://h5.mygolbs.com/index.html?areacode=xiangshan001';
+        if(window.BusQuery && $('queryPanel').showModal){
+          direct.addEventListener('click',event=>{
+            if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+            event.preventDefault();
+            window.BusQuery.open(route);
+          });
+        }
+      }
       direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
     }
     const online=navigator.onLine!==false;
-    $('homeStatus').textContent=(online?'点「实时查询」查看到站信息，关闭后可继续查询。':'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
+    const help=inline?'已启用内嵌查询。关闭后可继续查看其他线路。':'实时查询将直接打开官网。若自动返回，请在设置中选择「内嵌查询」。';
+    $('homeStatus').textContent=(online?help:'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
   }
   function bind(){
     for(const [line,id] of Object.entries(lines))$(id).addEventListener('click',()=>{
@@ -101,7 +112,13 @@
     }
     $('swapBtn').addEventListener('click',()=>{const q=selections();setForm(q.destination,q.origin)});
     $('defaultBtn').addEventListener('click',()=>selectLine('130路',C.DEFAULT.origin,C.DEFAULT.destination));
-    $('configForm').addEventListener('submit',event=>{event.preventDefault();const result=C.saveConfig(db,storage,selections());if(!result.config){$('configMessage').textContent=result.error;return}config=result.config;storageNotice=result.error;mode=autoDirection();renderHome()});
+    $('configForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const result=C.saveConfig(db,storage,selections());
+      if(!result.config){$('configMessage').textContent=result.error;return}
+      if(config?.origin!==result.config.origin||config?.destination!==result.config.destination)mode=autoDirection();
+      config=result.config;storageNotice=result.error;renderHome();
+    });
     $('cancelBtn').addEventListener('click',renderHome);$('settingsBtn').addEventListener('click',showConfig);
     $('goBtn').addEventListener('click',()=>{mode='go';renderHome()});$('backBtn').addEventListener('click',()=>{mode='back';renderHome()});
     window.addEventListener('online',()=>{if(!$('homePane').hidden)renderHome()});
@@ -122,5 +139,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=2.1').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=2.1.1').catch(()=>{}));
 })();

@@ -48,6 +48,7 @@
     if(!match(db,origin,destination).length&&!match(db,destination,origin).length)return null;
     const saved={schemaVersion:SCHEMA,origin,destination};
     if(db.routes.some(r=>r.line===config.line))saved.line=config.line;
+    if(config.queryMode==='inline'||config.queryMode==='direct')saved.queryMode=config.queryMode;
     return saved;
   }
   function readConfig(db,storage){
