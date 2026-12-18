@@ -3,6 +3,29 @@
   const C=window.BusCommuteCore, $=id=>document.getElementById(id);
   let db,names=[],config=null,mode='go',storageNotice='';
   let storage;try{storage=window.localStorage}catch(e){storage=null}
+  const city=window.createCityVisit?.(window);
+  let returned=null;
+  function restoreVisit(restored){
+    const visit=city.resume(restored);
+    if(!visit)return;
+    returned=visit;
+    mode=visit.mode;
+    if(config&&!$('homePane').hidden)renderHome();
+  }
+  function recordVisit(event,kind){
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button>0)return;
+    if(navigator.onLine===false){event.preventDefault();return}
+    returned=null;
+    city.beforeVisit(kind,mode);
+    // Some in-app browsers open the official page in a separate WebView.
+    // An explicit confirmation is available if this document never navigates.
+    if(kind==='city')$('cityConfirm').hidden=false;
+  }
+  function officialUrl(route){
+    const text=route.line.replace(/路$/,'');
+    return window.BusQuery?.cityUrl(text) ||
+      'https://h5.mygolbs.com/index.html?areacode=xiangshan001&text='+encodeURIComponent(text);
+  }
   function autoDirection(){
     let hour;try{hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(new Date()))}catch(e){hour=new Date().getHours()}
     return hour>=12?'back':'go';
@@ -77,32 +100,55 @@
       const empty=el('div','panel empty');empty.append(el('strong','','当前方向暂无直达公交'),el('div','','可切换往返方向或修改起终点。'));cards.append(empty);
     }
     const inline=config.queryMode==='inline';
+    const first=!inline&&!city.isReady();
+    const online=navigator.onLine!==false;
+    const quick=returned?.quickReturn;
+    $('cityGuide').hidden=inline||!online||!matches.length||(!first&&!quick);
+    $('cityTitle').textContent=first?'首次查询 · 先加载象山线路':'没有看到到站信息？';
+    $('cityTip').textContent=first?'点「实时查询」打开官网。看到线路后，返回本页再点一次，即可直达候车站。':'如果官网自动返回，请点下方「重新连接」。看到线路后返回，再点「实时查询」。';
+    $('cityConfirm').hidden=true;
+    $('reconnect').hidden=inline||first||!online||!matches.length;
+    if(matches.length)$('reconnect').href=officialUrl(matches[0]);
     for(const route of matches){
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
       const info=el('div','route-info');info.append(el('strong','','开往 '+route.terminal),el('small','','第'+route.start.order+'站上车 · 第'+route.end.order+'站下车'));
       const direct=el('a','direct','实时查询');
       direct.target='_self';
-      direct.href=route.url;
-      if(inline){
-        direct.href=window.BusQuery?.cityUrl(route.line.replace(/路$/,'')) || 'https://h5.mygolbs.com/index.html?areacode=xiangshan001';
-        if(window.BusQuery && $('queryPanel').showModal){
-          direct.addEventListener('click',event=>{
-            if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
-            event.preventDefault();
-            window.BusQuery.open(route);
-          });
-        }
+      direct.href=first||inline?officialUrl(route):route.url;
+      if(!inline){
+        direct.addEventListener('click',event=>recordVisit(event,first?'city':'detail'));
+      }else if(window.BusQuery && $('queryPanel').showModal){
+        direct.addEventListener('click',event=>{
+          if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+          event.preventDefault();
+          window.BusQuery.open(route);
+        });
       }
-      direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
+      direct.setAttribute('aria-label',first?'首次查询，打开象山公交官网加载'+route.line:route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
     }
-    const online=navigator.onLine!==false;
-    const help=inline?'已启用内嵌查询。关闭后可继续查看其他线路。':'实时查询将直接打开官网。若自动返回，请在设置中选择「内嵌查询」。';
+    const help=inline?'已启用内嵌查询。关闭后可继续查看其他线路。':
+      !matches.length?'':first?'无痕浏览、微信和主屏幕 App 可能需要各自连接一次。':
+      returned?.fromCity?'现在点「实时查询」可直达候车站。':'官网直达 · 若自动返回，请重新连接。';
     $('homeStatus').textContent=(online?help:'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
   }
   function bind(){
+    $('reconnect').addEventListener('click',event=>recordVisit(event,'city'));
+    $('cityConfirm').addEventListener('click',()=>{
+      city.resume(false);city.confirm();returned={fromCity:true};renderHome();
+    });
+    window.addEventListener('pageshow',e=>{
+      if(e.persisted)restoreVisit(true);
+    });
+    // A separate WeChat WebView or an iOS in-app browser may only hide the page.
+    let wasHidden=false;
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){wasHidden=true;return}
+      if(wasHidden)restoreVisit(true);
+      wasHidden=false;
+    });
     for(const [line,id] of Object.entries(lines))$(id).addEventListener('click',()=>{
       if(line!==selectedLine){const q=selections();selectLine(line,q.origin,q.destination)}
     });
@@ -126,10 +172,12 @@
   }
   async function start(){
     try{
-      if(!C)throw new Error('页面脚本加载失败，请重新加载。');
+      if(!C||!city)throw new Error('页面脚本加载失败，请重新加载。');
       const response=await fetch('./routes.json');if(!response.ok)throw new Error('线路数据库读取失败（HTTP '+response.status+'）');
       db=C.validateCatalog(await response.json());mode=autoDirection();
       const result=C.readConfig(db,storage);config=result.config;storageNotice=result.error;
+      const navigation=window.performance?.getEntriesByType?.('navigation')?.[0];
+      restoreVisit(navigation?.type==='back_forward'||window.performance?.navigation?.type===2);
       $('loading').hidden=true;bind();if(config)renderHome();else showConfig();
       if(navigator.storage&&navigator.storage.persisted&&navigator.storage.persist){
         // Best-effort request; no dependency on permission being granted.
@@ -139,5 +187,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=2.1.1').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0202').catch(()=>{}));
 })();

@@ -10,15 +10,17 @@ class Element {
 }
 const traverse=(root,tag)=>{const all=[];function walk(e){if(e.tagName===tag)all.push(e);e.children.forEach(walk)}walk(root);return all};
 assert(!html.includes('modeToggle'));assert(!js.includes('iframe'));assert(!js.includes('embed'));
-const storageMap=new Map(),storage={getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
+const storageMap=new Map(),storage={removeItem:k=>storageMap.delete(k),getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
 async function boot(){
   const dom={};for(const match of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g))dom[match[2]]=new Element(match[1]);
   dom.queryPanel.showModal=()=>{};
-  const window={BusCommuteCore:C,BusQuery:{
+  const events={};
+  dom.pageshow=()=>events.pageshow({persisted:true});
+  const window={createCityVisit:require('../city'),BusCommuteCore:C,BusQuery:{
     cityUrl:text=>'https://h5.mygolbs.com/index.html?areacode=xiangshan001&text='+text,
     open:route=>{dom.queried=route}
-  },localStorage:storage,addEventListener(){}};
-  const context={window,document:{getElementById:id=>dom[id],createElement:tag=>new Element(tag)},navigator:{onLine:true},location:{protocol:'https:',reload(){}},fetch:async()=>({ok:true,json:async()=>db}),Intl,Date,console};
+  },localStorage:storage,addEventListener(k,f){events[k]=f}};
+  const context={window,document:{addEventListener(){},getElementById:id=>dom[id],createElement:tag=>new Element(tag)},navigator:{onLine:true},location:{protocol:'https:',reload(){}},fetch:async()=>({ok:true,json:async()=>db}),Intl,Date,console};
   vm.runInNewContext(js,context);await new Promise(r=>setImmediate(r));return dom;
 }
 (async()=>{
@@ -31,8 +33,18 @@ async function boot(){
   d.line130.fire('click');assert.equal(d.origin.value,'云澜府（居）');d.lineG222.fire('click');
   d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
   d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert.equal(d.directMode.checked,true);
+  assert(!d.cityGuide.hidden);
+  assert(links[0].href.endsWith('areacode=xiangshan001&text=130'));
+  assert(links[1].href.endsWith('areacode=xiangshan001&text=G222'));
+  links[0].fire('click');d.pageshow();links=traverse(d.cards,'a');
+  assert(d.cityGuide.hidden && !d.reconnect.hidden);
   assert.deepEqual(links.map(a=>a.href),C.match(db,'云澜府（居）','锦浪科技').map(r=>r.url));
-  assert(links.every(a=>a.target==='_self'&&!a.events.click));
+  assert(links.every(a=>a.target==='_self'));
+  let cancelled=false;
+  links[1].events.click({preventDefault(){cancelled=true}});
+  assert(!cancelled);assert(!d.queried);d.pageshow();
+  assert(!d.cityGuide.hidden && !d.reconnect.hidden);
+  d.reconnect.fire('click');d.pageshow();assert(d.cityGuide.hidden);
   assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).queryMode,'direct');
   d.settingsBtn.fire('click');d.inlineMode.checked=true;d.cancelBtn.fire('click');
   d.settingsBtn.fire('click');assert.equal(d.inlineMode.checked,false);
@@ -53,7 +65,10 @@ async function boot(){
   storageMap.set(C.STORAGE_KEY,JSON.stringify({schemaVersion:1,origin:'大目湾站',destination:'石浦客运中心'}));
   d=await boot();d.goBtn.fire('click');
   const migrated=traverse(d.cards,'a')[0];
-  assert(migrated.href.includes('/line.html?')&&!migrated.events.click);
+  assert(migrated.href.includes('/line.html?'));
+  storageMap.delete('buscommute.cityVisit.xiangshan001');
+  d=await boot();d.goBtn.fire('click');
+  assert(traverse(d.cards,'a')[0].href.endsWith('areacode=xiangshan001&text=G222'));
   d.settingsBtn.fire('click');assert.equal(d.directMode.checked,true);assert.equal(d.lineG222.attributes['aria-pressed'],'true');
   d.defaultBtn.fire('click');assert.equal(d.line130.attributes['aria-pressed'],'true');d.configForm.fire('submit');
   d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,1);assert.equal(d.tripTitle.textContent,'客运东站 → 金通路首末站');
