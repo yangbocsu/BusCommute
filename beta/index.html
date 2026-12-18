@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="公交测试"><meta name="theme-color" content="#102a41">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png">
+<title>公交测试</title><link rel="stylesheet" href="./style.css">
+<script defer src="../route-core.js?v=18"></script><script defer src="./test.js"></script></head>
+<body><main>
+<header><div class="row"><span>象山通勤公交　/　V2.1 Beta</span><b id="mode"></b></div>
+<h1>跳转测试</h1><div class="row"><span id="progress">已标记 0 / 7</span><button id="export">导出日志</button></div></header>
+<div id="warning" role="alert" hidden></div>
+<section id="report" hidden><div class="row"><strong id="last"></strong><small id="result"></small></div>
+<div class="choices" id="choices"></div>
+<input id="note" maxlength="150" aria-label="补充测试现象" placeholder="可选备注，如进度条出现 1 秒后关闭"></section>
+<section><label for="route">测试线路与候车站</label>
+<select id="route"></select>
+<p id="tip">先点 T01，返回后在顶部标记结果，再试下一项。测试期间请保持线路相同。</p>
+<div id="cases"></div></section>
+<section><div class="row"><strong>本机日志</strong><small id="count"></small></div>
+<p>记录系统信息、测试链接、切换时间和你的标记，最多保留 500 条。日志不自动上传。外站内部错误无法直接读取。</p>
+<div class="row"><button id="copy">复制日志</button><button id="save">保存 JSON</button></div>
+<p id="info" role="status"></p>
+<details id="details"><summary>查看或手动复制</summary><textarea readonly id="raw" aria-label="日志内容"></textarea></details>
+<button id="clear">清空测试记录</button></section>
+<footer>独立测试版 · 不修改正式版配置</footer>
+</main></body></html>
