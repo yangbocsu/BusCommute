@@ -25,12 +25,14 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .stats b{color:white;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.2}
 .stats svg{align-self:center;color:#9cdcd7;flex:none}
 </style>
+<link rel="stylesheet" href="./query.css?v=21">
 <script defer src="./route-core.js?v=18"></script>
-<script defer src="./app.js?v=18"></script>
+<script defer src="./query.js?v=21"></script>
+<script defer src="./app.js?v=21"></script>
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V1.8</span></div><div class="top"><h1>我的公交</h1><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V2.1</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
 <div class="stats" role="group" aria-label="全站累计统计">
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
@@ -59,9 +61,28 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <div id="cards"></div>
 <p class="network" id="homeStatus" role="status"></p>
 </section>
-<noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001">打开原始公交查询网站</a></p></div></noscript>
-<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/linelist.html?key=xiangshan001" target="_self">原始公交查询网站</a></footer>
+<noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">打开象山公交官网</a></p></div></noscript>
+<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" target="_self">象山公交官网</a></footer>
 </main>
+<dialog id="queryPanel" aria-labelledby="queryTitle" aria-describedby="queryHint">
+  <div class="query-head">
+    <div><h2 id="queryTitle">查线路</h2><p id="queryHint"></p></div>
+    <button type="button" class="settingsBtn" id="queryClose">关闭</button>
+  </div>
+  <form id="queryForm" role="search">
+    <div class="row-between">
+      <input type="search" id="lineText" placeholder="线路号或站名" aria-label="线路号或站名" maxlength="32" enterkeyhint="search" autocomplete="off" required>
+      <button type="submit" class="primary">搜索</button>
+    </div>
+    <div class="suggestions">常用线路<button type="button" data-line="130">130 路</button><button type="button" data-line="G222">G222 路</button></div>
+  </form>
+  <div id="queryBody"><p id="queryMessage" role="status"></p></div>
+  <div class="query-foot">
+    <span>数据来自掌上公交</span>
+    <button type="button" id="queryRetry">重试</button>
+    <a id="queryExternal" href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">官网查询 ↗</a>
+  </div>
+</dialog>
 <script defer src="./counter.js?v=17"></script>
 </body>
 </html>

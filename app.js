@@ -78,12 +78,18 @@
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
       const info=el('div','route-info');info.append(el('strong','','开往 '+route.terminal),el('small','','第'+route.start.order+'站上车 · 第'+route.end.order+'站下车'));
-      const direct=el('a','direct','实时查询');direct.href=route.url;direct.target='_self';direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
+      const direct=el('a','direct','实时查询');direct.href=window.BusQuery?.cityUrl(route.line.replace(/路$/,'')) || 'https://h5.mygolbs.com/index.html?areacode=xiangshan001';direct.target='_self';
+      direct.addEventListener('click',event=>{
+        if(!window.BusQuery || !$('queryPanel').showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+        event.preventDefault();
+        window.BusQuery.open(route);
+      });
+      direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
     }
     const online=navigator.onLine!==false;
-    $('homeStatus').textContent=(online?'点击「实时查询」打开官网，返回本页可继续查看其他线路。':'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
+    $('homeStatus').textContent=(online?'点「实时查询」查看到站信息，关闭后可继续查询。':'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
   }
   function bind(){
     for(const [line,id] of Object.entries(lines))$(id).addEventListener('click',()=>{
@@ -116,5 +122,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=1.8').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=2.1').catch(()=>{}));
 })();

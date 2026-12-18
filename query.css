@@ -1,0 +1,29 @@
+.header-tools{display:flex;align-items:center;gap:8px}
+.header-tools a{display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none}
+body:has(#queryPanel[open]){overflow:hidden}
+#queryPanel{box-sizing:border-box;color:var(--ink);background:var(--surface);border:0;padding:0;width:min(100%,540px);height:min(100dvh,910px);max-width:100%;max-height:100%;border-radius:18px;margin:auto;overflow:hidden;overscroll-behavior:contain}
+#queryPanel[open]{display:flex;flex-direction:column}
+#queryPanel::backdrop{background:rgba(7,26,43,.6)}
+#queryPanel .query-head{padding:12px 15px;background:#102a41;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#queryTitle{font-size:18px;margin:0;overflow-wrap:anywhere}
+#queryHint{color:#bed7e7;font-size:13px;line-height:1.45;margin:4px 0 0}
+#queryForm{padding:12px 14px 0}
+#queryForm .row-between{gap:8px}
+#queryForm .primary{white-space:nowrap}
+#queryForm input{min-width:0;flex:1 1 auto}
+#queryForm .suggestions{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:14px}
+.suggestions button,.query-foot button,.query-foot a{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;min-height:44px;border:0;color:var(--blue);background:none;font-weight:600;text-decoration:none}
+#queryBody{flex:1;min-height:0;position:relative;background:white;border-top:1px solid var(--border)}
+#queryBody iframe{display:block;border:0;width:100%;height:100%;color-scheme:light;background:white}
+#queryMessage{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;background:var(--surface);color:var(--muted);font-size:15px}
+#queryBody[aria-busy=true] #queryMessage::before{content:"";width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;margin:0 auto 16px;animation:query-spin 1s linear infinite}
+@keyframes query-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#queryBody[aria-busy=true] #queryMessage::before{animation:none}}
+.query-foot{display:flex;align-items:center;justify-content:space-between;padding:3px 6px;border-top:1px solid var(--border);font-size:14px}
+.query-foot span{font-size:12px;color:var(--muted);padding-left:8px;flex:1}
+@media(max-width:540px),(max-height:910px){
+  #queryPanel{border-radius:0}
+  #queryPanel .query-head{padding-top:calc(10px + env(safe-area-inset-top))}
+  #queryPanel .query-foot{padding-bottom:max(3px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){.header-tools{gap:5px}.header-tools .settingsBtn{padding:0 8px;font-size:14px}h1{font-size:24px}}
