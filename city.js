@@ -31,9 +31,9 @@
       win.history.replaceState(state, '');
     } catch { /* A cached page still has inFlight. */ }
   }
-  function beforeVisit(kind, mode) {
+  function beforeVisit(kind, mode, line) {
     if (kind === 'city') remember(false);
-    setPending({kind, mode, at:Date.now()});
+    setPending({kind, mode, line, at:Date.now()});
   }
   function resume(restored) {
     let record = inFlight;
@@ -46,10 +46,10 @@
     if (!restored || elapsed < 0 || elapsed > 30 * 60 * 1000 ||
         !['city','detail'].includes(record.kind) || !['go','back'].includes(record.mode)) return null;
     if (record.kind === 'city') remember(true);
-    return {mode:record.mode, fromCity:record.kind === 'city',
+    return {mode:record.mode, line:record.line,
       quickReturn:record.kind === 'detail' && elapsed < 4500};
   }
 
   ready = readReady();
-  return {beforeVisit, resume, isReady:()=>ready, confirm:()=>remember(true)};
+  return {beforeVisit, resume, isReady:()=>ready, reset:()=>remember(false)};
 });

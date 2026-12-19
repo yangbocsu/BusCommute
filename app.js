@@ -12,14 +12,11 @@
     mode=visit.mode;
     if(config&&!$('homePane').hidden)renderHome();
   }
-  function recordVisit(event,kind){
+  function recordVisit(event,kind,line){
     if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button>0)return;
     if(navigator.onLine===false){event.preventDefault();return}
     returned=null;
-    city.beforeVisit(kind,mode);
-    // Some in-app browsers open the official page in a separate WebView.
-    // An explicit confirmation is available if this document never navigates.
-    if(kind==='city')$('cityConfirm').hidden=false;
+    city.beforeVisit(kind,mode,line);
   }
   function officialUrl(route){
     const text=route.line.replace(/路$/,'');
@@ -85,6 +82,7 @@
     const options=[...C.match(db,q.origin,q.destination),...C.match(db,q.destination,q.origin)];
     selectLine(options.find(r=>r.line===q.line)?.line||options[0].line,q.origin,q.destination);
     $('subtitle').textContent='设置通勤站点和实时查询方式';
+    if(!config&&!city.isReady())window.BusQuery?.prepare?.();
     if(storageNotice&&!config)$('configMessage').textContent=storageNotice+' '+$('configMessage').textContent;
   }
   function renderHome(){
@@ -100,45 +98,48 @@
       const empty=el('div','panel empty');empty.append(el('strong','','当前方向暂无直达公交'),el('div','','可切换往返方向或修改起终点。'));cards.append(empty);
     }
     const inline=config.queryMode==='inline';
-    const first=!inline&&!city.isReady();
     const online=navigator.onLine!==false;
-    const quick=returned?.quickReturn;
-    $('cityGuide').hidden=inline||!online||!matches.length||(!first&&!quick);
-    $('cityTitle').textContent=first?'首次查询 · 先加载象山线路':'没有看到到站信息？';
-    $('cityTip').textContent=first?'点「实时查询」打开官网。看到线路后，返回本页再点一次，即可直达候车站。':'如果官网自动返回，请点下方「重新连接」。看到线路后返回，再点「实时查询」。';
-    $('cityConfirm').hidden=true;
-    $('reconnect').hidden=inline||first||!online||!matches.length;
-    if(matches.length)$('reconnect').href=officialUrl(matches[0]);
+    const full=!inline&&!city.isReady();
+    const canDisplay=Boolean(window.BusQuery&&$('queryPanel').showModal);
+    if(matches.length&&(inline||full))window.BusQuery?.prepare?.();
+    const recover=$('recoverQuery');
+    const missed=returned?.quickReturn&&matches.find(r=>r.line===returned.line);
+    recover.hidden=!missed||!canDisplay||inline||!online;
+    recover.onclick=()=>{
+      if(!missed)return;
+      city.reset();
+      returned=null;
+      renderHome();
+      window.BusQuery.open(missed,true);
+    };
     for(const route of matches){
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
       const info=el('div','route-info');info.append(el('strong','','开往 '+route.terminal),el('small','','第'+route.start.order+'站上车 · 第'+route.end.order+'站下车'));
       const direct=el('a','direct','实时查询');
       direct.target='_self';
-      direct.href=first||inline?officialUrl(route):route.url;
-      if(!inline){
-        direct.addEventListener('click',event=>recordVisit(event,first?'city':'detail'));
-      }else if(window.BusQuery && $('queryPanel').showModal){
+      direct.href=full||inline?officialUrl(route):route.url;
+      if(!inline&&!full){
+        direct.addEventListener('click',event=>recordVisit(event,'detail',route.line));
+      }else if(canDisplay){
         direct.addEventListener('click',event=>{
-          if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+          if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button>0)return;
           event.preventDefault();
-          window.BusQuery.open(route);
+          window.BusQuery.open(route,full);
         });
       }
-      direct.setAttribute('aria-label',first?'首次查询，打开象山公交官网加载'+route.line:route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
+      direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
     }
-    const help=inline?'已启用内嵌查询。关闭后可继续查看其他线路。':
-      !matches.length?'':first?'无痕浏览、微信和主屏幕 App 可能需要各自连接一次。':
-      returned?.fromCity?'现在点「实时查询」可直达候车站。':'官网直达 · 若自动返回，请重新连接。';
-    $('homeStatus').textContent=(online?help:'当前无网络，实时公交暂不可用；已保存的站点配置仍可查看。')+(storageNotice?' '+storageNotice:'');
+    const help=!recover.hidden?'若官网自动返回，可在本页打开刚才的候车站。':
+      inline?'已启用内嵌查询。关闭后可继续查看其他线路。':'';
+    $('homeStatus').textContent=(online?help:'当前无网络，实时公交暂不可用。已保存的站点仍可查看。')+(storageNotice?' '+storageNotice:'');
   }
   function bind(){
-    $('reconnect').addEventListener('click',event=>recordVisit(event,'city'));
-    $('cityConfirm').addEventListener('click',()=>{
-      city.resume(false);city.confirm();returned={fromCity:true};renderHome();
-    });
+    for(const id of ['officialHome','queryExternal']){
+      $(id).addEventListener('click',event=>recordVisit(event,'city'));
+    }
     window.addEventListener('pageshow',e=>{
       if(e.persisted)restoreVisit(true);
     });
@@ -187,5 +188,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0202').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0203').catch(()=>{}));
 })();

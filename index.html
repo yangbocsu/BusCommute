@@ -31,23 +31,16 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .query-mode input{width:16px;min-height:0;height:16px;margin:0;padding:0;accent-color:var(--blue)}
 .query-mode label:has(:checked){color:var(--blue);background:var(--surface);box-shadow:0 2px 5px #152e4414}
 @media(max-width:360px){.query-mode label{font-size:13px;gap:4px}}
-.city-guide{margin:12px 0;padding:12px 14px;background:var(--soft);border-radius:12px;line-height:1.55;border:1px solid var(--border)}
-.city-guide strong{display:block;font-size:15px}
-.city-guide p{font-size:14px;margin:3px 0 0}
-#cityTools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
-#cityTools a,#cityConfirm{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;flex-shrink:0}
-#cityTools p{margin:0}
-#cityConfirm{margin-top:2px}
 </style>
-<link rel="stylesheet" href="./query.css?v=V0202">
-<script defer src="./route-core.js?v=V0202"></script>
-<script defer src="./query.js?v=V0202"></script>
-<script defer src="./city.js?v=V0202"></script>
-<script defer src="./app.js?v=V0202"></script>
+<link rel="stylesheet" href="./query.css?v=V0203">
+<script defer src="./route-core.js?v=V0203"></script>
+<script defer src="./query.js?v=V0203"></script>
+<script defer src="./city.js?v=V0203"></script>
+<script defer src="./app.js?v=V0203"></script>
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V0202</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V0203</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
 <div class="stats" role="group" aria-label="全站累计统计">
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
@@ -60,10 +53,10 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <fieldset class="query-mode" aria-describedby="modeHint">
   <legend>实时查询方式</legend>
   <div class="tabs">
-    <label class="tab"><input type="radio" name="queryMode" value="direct" id="directMode" checked>直接跳转官网</label>
+    <label class="tab"><input type="radio" name="queryMode" value="direct" id="directMode" checked>官网直达</label>
     <label class="tab"><input type="radio" name="queryMode" value="inline" id="inlineMode">内嵌查询</label>
   </div>
-  <p class="hint" id="modeHint">首次直达会先打开象山公交官网。看到线路后返回一次，以后可直接打开候车站。</p>
+  <p class="hint" id="modeHint">已连接象山公交时直接跳转官网。首次使用时自动在全屏页打开候车站，无需手动选择线路。</p>
 </fieldset>
 <div class="tabs" role="group" aria-label="按线路筛选站点" style="margin-top:12px">
 <button type="button" class="tab" id="line130" aria-pressed="true">130路</button>
@@ -81,20 +74,14 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <section id="homePane" hidden aria-label="公交查询">
 <div class="tabs" role="group" aria-label="通勤方向"><button class="tab" id="goBtn" type="button" aria-pressed="true">☀ 上班</button><button class="tab" id="backBtn" type="button" aria-pressed="false">☾ 下班</button></div>
 <div id="trip" class="trip"><strong id="tripTitle"></strong><small id="tripNote"></small></div>
-<div class="city-guide" id="cityGuide" hidden>
-  <strong id="cityTitle">首次查询 · 先加载象山线路</strong>
-  <p id="cityTip">点「实时查询」打开官网。看到线路后，返回本页再点一次，即可直达候车站。</p>
-  <button id="cityConfirm" type="button" hidden>已看到官网线路，启用直达</button>
-</div>
 <div id="cards"></div>
-<div id="cityTools">
-  <p class="network" id="homeStatus" role="status"></p>
-  <a id="reconnect" href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" hidden>重新连接</a>
-</div>
+<p class="network" id="homeStatus" role="status"></p>
+<button class="secondary" type="button" id="recoverQuery" hidden>在本页查看到站信息</button>
 </section>
 <noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">打开象山公交官网</a></p></div></noscript>
-<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" target="_self">象山公交官网</a></footer>
+<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="officialHome" target="_self">象山公交官网</a></footer>
 </main>
+<div id="cityLoader" hidden inert></div>
 <dialog id="queryPanel" aria-labelledby="queryTitle" aria-describedby="queryHint">
   <div class="query-head">
     <div><h2 id="queryTitle">查线路</h2><p id="queryHint"></p></div>
@@ -114,6 +101,6 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
     <a id="queryExternal" href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">官网查询 ↗</a>
   </div>
 </dialog>
-<script defer src="./counter.js?v=V0202"></script>
+<script defer src="./counter.js?v=V0203"></script>
 </body>
 </html>

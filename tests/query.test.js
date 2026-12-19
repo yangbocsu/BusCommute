@@ -6,7 +6,7 @@ const ids = {};
 const timers = new Map();
 let serial = 0;
 class Element {
-  constructor() { this.events = {}; this.value = ''; }
+  constructor() { this.events = {}; this.value = ''; this.classList = {toggle:(k,v)=>{this[k]=v}}; }
   addEventListener(key, fn) { this.events[key] = fn; }
   fire(key) { this.events[key]({preventDefault(){}}); }
   showModal() { this.open = true; }
@@ -21,6 +21,12 @@ class Element {
   blur() {}
 }
 const window = new Element();
+window.navigation = new Element();
+window.location = {href:'https://example.com/'};
+window.history = {
+  state:null, pushState(state){this.state=state},
+  back(){this.state=null;window.fire('popstate')}
+};
 const navigator = {onLine:true};
 const document = {
   getElementById: k => ids[k] ||= new Element(),
@@ -38,35 +44,62 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../query.js'), 'utf8'), {
   clearTimeout(id) { timers.delete(id); }
 });
 const route = core.match(require('../routes.json'),'云澜府（居）','锦浪科技')[0];
-const {open,cityUrl} = window.BusQuery;
+const {open,cityUrl,prepare} = window.BusQuery;
 const {queryPanel,queryBody,queryClose,queryMessage,queryRetry} = ids;
 assert.equal(cityUrl('130'), 'https://h5.mygolbs.com/index.html?areacode=xiangshan001&text=130');
 assert.equal(decodeURIComponent(new URL(cityUrl('金通路')).searchParams.get('text')), '金通路');
 assert(!queryBody.child);
-open(route);
-const first = queryBody.child;
-assert.equal(first.src,cityUrl('130'));
-first.onload();
+navigator.connection={saveData:true};
+prepare();assert(!ids.cityLoader);
+navigator.connection.saveData=false;
+prepare();
+const city=ids.cityLoader.child;
+assert.equal(city.src,cityUrl());
+assert(!queryBody.child);
+open(route,true);assert(queryPanel.full);
+assert.equal(city,ids.cityLoader.child);
+assert.equal(queryClose.textContent,'返回');
+city.onload();
 queryClose.fire('click');
-tick(2000);
-assert(first.removed);
-assert.equal(first.src,cityUrl('130'));
+tick(1500);
+assert(!queryBody.child);
+open(route,true);
+const first=queryBody.child;
+assert.equal(first.src,route.url);
+first.onload();assert(queryMessage.hidden);
+window.history.back();
+assert(first.removed && queryPanel.open);
+assert.match(queryMessage.textContent,/重新连接/);
+tick(3000);
+assert.notEqual(first,queryBody.child);
+assert.equal(queryBody.child.src,route.url);
+queryBody.child.onload();
+window.history.back();tick(3000);
+assert.match(queryMessage.textContent,/重试/);
+assert(queryBody.child.removed && city.removed);
+queryRetry.fire('click');
+ids.cityLoader.child.onload();tick(1500);
+queryBody.child.onload();
+window.navigation.events.navigate({navigationType:'traverse',userInitiated:true});
+window.history.back();
+assert(!queryPanel.open && queryBody.child.removed);
+tick(8000);
 assert.equal(timers.size,0);
 open(route);
-const second = queryBody.child;
-second.onload();
-tick(2000);
+const second=queryBody.child;
 assert.equal(second.src,route.url);
-second.onload();
-assert(queryMessage.hidden);
-assert.equal(timers.size,0);
+second.onload();assert(queryMessage.hidden);
 navigator.onLine=false;
 window.fire('offline');
 assert(second.removed && !queryMessage.hidden);
 navigator.onLine=true;
 queryRetry.fire('click');
-assert.equal(queryBody.child.src,cityUrl('130'));
+assert.equal(ids.cityLoader.child.src,cityUrl());
 tick(18000);
+assert(ids.cityLoader.child.removed);
+assert.match(queryMessage.textContent,/重试/);
+queryRetry.fire('click');
+ids.cityLoader.child.onload();tick(1500);tick(8000);tick(18000);
 assert(queryBody.child.removed);
 assert.match(queryMessage.textContent,/重试/);
 queryPanel.close();
@@ -79,4 +112,4 @@ tick(2000);
 assert.equal(queryBody.child.src,cityUrl('G222'));
 queryPanel.close();
 assert.equal(timers.size,0);
-console.log('PASS query initialization, close, offline, retry, deadline, search and encoding');
+console.log('PASS warm start, one click, bounded recovery, user back, offline, timeouts, search and encoding');

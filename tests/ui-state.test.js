@@ -18,7 +18,7 @@ async function boot(){
   dom.pageshow=()=>events.pageshow({persisted:true});
   const window={createCityVisit:require('../city'),BusCommuteCore:C,BusQuery:{
     cityUrl:text=>'https://h5.mygolbs.com/index.html?areacode=xiangshan001&text='+text,
-    open:route=>{dom.queried=route}
+    prepare:()=>{dom.prepared=true},open:(route,full)=>{dom.queried=route;dom.full=full}
   },localStorage:storage,addEventListener(k,f){events[k]=f}};
   const context={window,document:{addEventListener(){},getElementById:id=>dom[id],createElement:tag=>new Element(tag)},navigator:{onLine:true},location:{protocol:'https:',reload(){}},fetch:async()=>({ok:true,json:async()=>db}),Intl,Date,console};
   vm.runInNewContext(js,context);await new Promise(r=>setImmediate(r));return dom;
@@ -33,18 +33,23 @@ async function boot(){
   d.line130.fire('click');assert.equal(d.origin.value,'云澜府（居）');d.lineG222.fire('click');
   d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
   d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert.equal(d.directMode.checked,true);
-  assert(!d.cityGuide.hidden);
-  assert(links[0].href.endsWith('areacode=xiangshan001&text=130'));
-  assert(links[1].href.endsWith('areacode=xiangshan001&text=G222'));
-  links[0].fire('click');d.pageshow();links=traverse(d.cards,'a');
-  assert(d.cityGuide.hidden && !d.reconnect.hidden);
+  assert(d.prepared && d.recoverQuery.hidden);
+  assert(!html.includes('返回本页再点') && !html.includes('cityGuide'));
+  links[0].fire('click');assert(d.full);assert(d.queried.url.endsWith('stationorder=25'));
+  links[1].fire('click');assert(d.full);assert(d.queried.url.endsWith('stationorder=2'));
+  assert(!storageMap.has('buscommute.cityVisit.xiangshan001'));
+  d.officialHome.fire('click');d.pageshow();
+  d=await boot();d.goBtn.fire('click');links=traverse(d.cards,'a');
+  assert(!d.prepared);
   assert.deepEqual(links.map(a=>a.href),C.match(db,'云澜府（居）','锦浪科技').map(r=>r.url));
   assert(links.every(a=>a.target==='_self'));
   let cancelled=false;
   links[1].events.click({preventDefault(){cancelled=true}});
   assert(!cancelled);assert(!d.queried);d.pageshow();
-  assert(!d.cityGuide.hidden && !d.reconnect.hidden);
-  d.reconnect.fire('click');d.pageshow();assert(d.cityGuide.hidden);
+  assert(!d.recoverQuery.hidden);
+  d.recoverQuery.onclick();assert(d.full);assert(d.queried.url.endsWith('stationorder=2'));
+  assert(d.recoverQuery.hidden);assert(!storageMap.has('buscommute.cityVisit.xiangshan001'));
+  d.officialHome.fire('click');d.pageshow();
   assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).queryMode,'direct');
   d.settingsBtn.fire('click');d.inlineMode.checked=true;d.cancelBtn.fire('click');
   d.settingsBtn.fire('click');assert.equal(d.inlineMode.checked,false);
@@ -53,7 +58,7 @@ async function boot(){
   assert.equal(d.goBtn.attributes['aria-pressed'],'true');
   d=await boot();d.goBtn.fire('click');links=traverse(d.cards,'a');
   assert(links[0].href.endsWith('areacode=xiangshan001&text=130'));
-  links[0].fire('click');assert(d.queried.url.endsWith('stationorder=25'));
+  links[0].fire('click');assert(!d.full);assert(d.queried.url.endsWith('stationorder=25'));
   assert(links.every(a=>a.target==='_self'));assert.equal(traverse(d.cards,'iframe').length,0);
   d.backBtn.fire('click');traverse(d.cards,'a')[1].fire('click');
   assert(d.queried.url.endsWith('stationorder=44'));assert.equal(traverse(d.cards,'iframe').length,0);
