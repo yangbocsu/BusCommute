@@ -75,6 +75,7 @@
     $('configMessage').textContent=text;$('configMessage').classList.toggle('warning',warn);
   }
   function showConfig(){
+    window.BusArrivals?.show([]);
     $('cards').replaceChildren();$('homePane').hidden=true;$('configPane').hidden=false;$('settingsBtn').hidden=true;
     $('cancelBtn').hidden=!config;const q=config||C.DEFAULT;
     $('directMode').checked=q.queryMode!=='inline';
@@ -112,6 +113,7 @@
       renderHome();
       window.BusQuery.open(missed,true);
     };
+    const previews=[];
     for(const route of matches){
       const card=el('article','route-card'),header=el('div','route-head');
       const badge=el('div','route-badge'+(route.line.startsWith('G')?' teal':''),route.line.replace(/路$/,''));
@@ -130,8 +132,14 @@
       }
       direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
-      card.append(el('div','card-note','已选定 '+route.start.name+' · 无需再输入公交号'));cards.append(card);
+      const slot=el('div','arrival-slot','正在连接象山公交…');
+      slot.setAttribute('aria-label',route.line+' · '+route.start.name+'到站预报');
+      slot.setAttribute('role','group');
+      if(window.BusArrivals)previews.push({slot,route});
+      else slot.textContent='请点实时查询查看到站信息。';
+      card.append(slot);cards.append(card);
     }
+    window.BusArrivals?.show(previews);
     const help=!recover.hidden?'若官网自动返回，可在本页打开刚才的候车站。':
       inline?'已启用内嵌查询。关闭后可继续查看其他线路。':'';
     $('homeStatus').textContent=(online?help:'当前无网络，实时公交暂不可用。已保存的站点仍可查看。')+(storageNotice?' '+storageNotice:'');
@@ -188,5 +196,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0203').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0204').catch(()=>{}));
 })();

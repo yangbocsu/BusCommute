@@ -33,3 +33,20 @@ body:has(#queryPanel[open]){overflow:hidden}
 #queryPanel.full #queryHint{font-size:12px;margin:1px 0 0}
 #queryPanel.full #queryClose{padding:0 11px}
 #queryPanel.full .query-foot{padding-bottom:max(3px,env(safe-area-inset-bottom))}
+
+/* On the provider's current line page the optional dispatch row shifts the
+   70px arrival strip down by 22px. Leave room for both layouts and keep
+   its fixed map control below the clipped area. Desktop has a 46px title. */
+.arrival-bar,.arrival-bar>div,#reloadArrivals{display:flex;align-items:center}
+.arrival-bar{justify-content:space-between;margin:-7px 0 4px 2px}
+.arrival-bar strong{font-size:15px}
+#arrivalHint{font-size:12px;color:var(--muted);margin-left:10px}
+#reloadArrivals{min-height:44px;gap:5px;border:0;color:var(--blue);background:none;padding:0 5px 0 12px;font-size:14px;font-weight:600}
+.arrival-slot{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;height:84px;background:var(--surface);border-top:1px solid var(--border);color:var(--muted);font-size:14px;text-align:center;padding:0 12px}
+.arrival-slot span{position:absolute;inset:0;display:grid;place-items:center;background:var(--surface)}
+.arrival-view{position:absolute;left:-7px;top:-92px;width:calc(100% + 14px);height:440px;border:0;pointer-events:none;color-scheme:light;background:white}
+.arrival-view.desktop{top:-138px}
+#departureHint{margin:6px 2px 0}
+.arrival-view{mask-image:linear-gradient(transparent 92px,#000 99px,#000 169px,transparent 178px);filter:brightness(.8) contrast(2.1) saturate(.72)}
+.arrival-view.desktop{mask-image:linear-gradient(transparent 138px,#000 145px,#000 215px,transparent 224px)}
+@media(prefers-color-scheme:dark){.arrival-view{filter:invert(1) hue-rotate(180deg) brightness(1.45);mix-blend-mode:screen}}

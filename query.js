@@ -14,7 +14,7 @@
   // The provider's city request runs asynchronously after DOM ready.
   // This allowance overlaps setup. The load event alone cannot confirm storage.
   const cityGrace = 1500;
-  let retryTimer, userBack = false;
+  let retryTimer, userBack = false, onPrepared;
   // A reload or Forward can restore a history entry without its live frame.
   function resetEntry() {
     try {
@@ -73,12 +73,14 @@
         // Don't cancel CMD 205 if a slow network outlasts the grace period.
         cityDeadline = setTimeout(removeCity, 8000);
         prepared = true;
+        onPrepared?.(true);
         if (waiting && panel.open && current?.route) load();
       }, cityGrace);
     };
     cityDeadline = setTimeout(() => {
       if (cityFrame !== view) return;
       stopCity();
+      onPrepared?.(false);
       if (waiting) {
         waiting = false;
         status('连接象山公交超时，请重试。');
@@ -255,5 +257,13 @@
     event.preventDefault();
     open(null);
   });
-  window.BusQuery = Object.freeze({open, cityUrl, prepare});
+  // Share one city initialization with the homepage, including after retries.
+  function preparePreviews(callback, reconnect = false) {
+    onPrepared = callback;
+    if (!callback) return;
+    if (reconnect) stopCity();
+    if (prepared) callback(true);
+    else prepare(true);
+  }
+  window.BusQuery = Object.freeze({open, cityUrl, prepare, preparePreviews});
 })();

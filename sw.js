@@ -1,5 +1,5 @@
-const CACHE='bus-commute-shell-V0203';
-const SHELL=['./','./index.html','./route-core.js?v=V0203','./query.css?v=V0203','./query.js?v=V0203','./city.js?v=V0203','./app.js?v=V0203','./counter.js?v=V0203','./routes.json','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const CACHE='bus-commute-shell-V0204';
+const SHELL=['./','./index.html','./route-core.js?v=V0204','./query.css?v=V0204','./query.js?v=V0204','./city.js?v=V0204','./arrivals.js?v=V0204','./app.js?v=V0204','./counter.js?v=V0204','./routes.json','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bus-commute-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
