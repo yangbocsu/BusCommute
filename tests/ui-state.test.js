@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
 const C=require('../route-core'), db=require('../routes.json'), html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'), js=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 class Element {
+  style={setProperty:(k,v)=>{this.style[k]=String(v)}};
   constructor(tag='div'){this.tagName=tag;this.children=[];this.hidden=false;this.value='';this.attributes={};this.events={};this.className='';this.textContent='';this.classList={toggle(){}}}
   append(...children){this.children.push(...children)}
   replaceChildren(...children){this.children=children}
@@ -33,6 +34,8 @@ async function boot(){
   d.line130.fire('click');assert.equal(d.origin.value,'云澜府（居）');d.lineG222.fire('click');
   d.configForm.fire('submit');assert(d.configPane.hidden&&!d.homePane.hidden);
   d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert.equal(d.directMode.checked,true);
+  const extraRows=()=>traverse(d.cards,'div').filter(x=>x.className==='arrival-slot').map(x=>x.style['--extra-rows']);
+  assert.deepEqual(extraRows(),['0','0']);
   assert(d.prepared && d.recoverQuery.hidden);
   assert(!html.includes('返回本页再点') && !html.includes('cityGuide'));
   links[0].fire('click');assert(d.full);assert(d.queried.url.endsWith('stationorder=25'));
@@ -61,6 +64,7 @@ async function boot(){
   links[0].fire('click');assert(!d.full);assert(d.queried.url.endsWith('stationorder=25'));
   assert(links.every(a=>a.target==='_self'));assert.equal(traverse(d.cards,'iframe').length,0);
   d.backBtn.fire('click');traverse(d.cards,'a')[1].fire('click');
+  assert.deepEqual(extraRows(),['0','0']);
   assert(d.queried.url.endsWith('stationorder=44'));assert.equal(traverse(d.cards,'iframe').length,0);
   d=await boot();assert(!d.homePane.hidden&&d.configPane.hidden);assert.equal(JSON.parse(storageMap.get(C.STORAGE_KEY)).origin,'云澜府（居）');
   d.settingsBtn.fire('click');assert.equal(d.lineG222.attributes['aria-pressed'],'true');d.origin.value='崇军站';d.destination.value='云澜府（居）';d.origin.fire('change');assert.equal(d.goCount.textContent,'2 条');assert.equal(d.backCount.textContent,'0 条');assert.equal(d.saveBtn.disabled,false);d.configForm.fire('submit');
@@ -77,5 +81,8 @@ async function boot(){
   d.settingsBtn.fire('click');assert.equal(d.directMode.checked,true);assert.equal(d.lineG222.attributes['aria-pressed'],'true');
   d.defaultBtn.fire('click');assert.equal(d.line130.attributes['aria-pressed'],'true');d.configForm.fire('submit');
   d.goBtn.fire('click');assert.equal(traverse(d.cards,'a').length,1);assert.equal(d.tripTitle.textContent,'客运东站 → 金通路首末站');
+  assert.deepEqual(extraRows(),['1']); // 山水二期（南） at the eighth stop
+  storageMap.set(C.STORAGE_KEY,JSON.stringify({schemaVersion:1,origin:'欢乐家园二期（西）',destination:'锦浪科技'}));
+  d=await boot();d.goBtn.fire('click');assert.deepEqual(extraRows(),['3']);
   console.log('PASS UI state: setup → save → query → reopen → edit → one-way → restart stable → cancel');
 })().catch(e=>{console.error(e);process.exit(1)});

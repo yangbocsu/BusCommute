@@ -86,6 +86,15 @@
     if(!config&&!city.isReady())window.BusQuery?.prepare?.();
     if(storageNotice&&!config)$('configMessage').textContent=storageNotice+' '+$('configMessage').textContent;
   }
+  // The provider starts at stop 1 for orders 1–6, then shows three
+  // preceding stops. Size the eight columns from the local catalog only.
+  function extraStationRows(route){
+    const {stations}=db.routes.find(r=>r.line===route.line&&r.direction===route.direction);
+    const order=route.start.order;
+    const first=order<=6?0:Math.max(0,Math.min(order-4,stations.length-8));
+    const longest=Math.max(6,...stations.slice(first,first+8).map(s=>s.name.length));
+    return Math.min(3,longest-6);
+  }
   function renderHome(){
     if(!config){showConfig();return}
     $('configPane').hidden=true;$('homePane').hidden=false;$('settingsBtn').hidden=false;
@@ -133,6 +142,7 @@
       direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       const slot=el('div','arrival-slot','正在连接象山公交…');
+      slot.style.setProperty('--extra-rows',extraStationRows(route));
       slot.setAttribute('aria-label',route.line+' · '+route.start.name+'到站预报');
       slot.setAttribute('role','group');
       if(window.BusArrivals)previews.push({slot,route});
@@ -196,5 +206,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0204').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0205').catch(()=>{}));
 })();
