@@ -13,7 +13,20 @@
   let prepared = false, waiting = false, liveEntry = false;
   // The provider's city request runs asynchronously after DOM ready.
   // This allowance overlaps setup. The load event alone cannot confirm storage.
-  const cityGrace = 1500;
+  const recentKey = 'buscommute.preview.xiangshan001';
+  let fastPreview = false;
+  function rememberPreview(ok) {
+    try {
+      if (ok) window.localStorage.setItem(recentKey,String(Date.now()));
+      else window.localStorage.removeItem(recentKey);
+    } catch {}
+  }
+  function recentPreview() {
+    try {
+      const age = Date.now() - Number(window.localStorage.getItem(recentKey));
+      return age >= 0 && age < 24 * 3600000;
+    } catch { return false; }
+  }
   let retryTimer, userBack = false, onPrepared;
   // A reload or Forward can restore a history entry without its live frame.
   function resetEntry() {
@@ -55,7 +68,7 @@
 
   function stopCity() {
     removeCity();
-    prepared = false;
+    prepared = fastPreview = false;
   }
 
   // Only send the city code until a route is requested. The official site
@@ -63,6 +76,7 @@
   function prepare(onDemand = false) {
     if (prepared || cityFrame || navigator.onLine === false) return;
     if (!onDemand && (navigator.connection?.saveData || document.hidden)) return;
+    fastPreview = Boolean(onPrepared && !waiting && recentPreview());
     const view = cityFrame = makeView('连接象山公交');
     view.onload = () => {
       if (cityFrame !== view) return;
@@ -75,7 +89,7 @@
         prepared = true;
         onPrepared?.(true);
         if (waiting && panel.open && current?.route) load();
-      }, cityGrace);
+      }, fastPreview ? 500 : 1500);
     };
     cityDeadline = setTimeout(() => {
       if (cityFrame !== view) return;
@@ -267,9 +281,10 @@
       return;
     }
     onPrepared = callback;
-    if (reconnect) stopCity();
+    if (reconnect) { rememberPreview(false); stopCity(); }
     if (prepared) callback(true);
     else prepare(true);
   }
-  window.BusQuery = Object.freeze({open, cityUrl, prepare, preparePreviews});
+  window.BusQuery = Object.freeze({open, cityUrl, prepare, preparePreviews,
+    rememberPreview, fastStart: () => fastPreview && !userBack});
 })();

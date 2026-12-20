@@ -101,6 +101,7 @@
     controls(navigator.onLine === false ? '离线' : '已暂停');
   }
   function fail() {
+    provider.rememberPreview?.(false);
     stop();
     paused = true;
     auto = false;
@@ -138,6 +139,10 @@
       later(() => {
         if (item.view !== view) return;
         view.classList.add('ready');
+        // This is a timing hint only. Cross-origin data cannot be inspected.
+        if (!done && item === items[0]) later(() => {
+          if (item.view === view && eligible()) provider.rememberPreview?.(true);
+        }, 5000);
         slot.setAttribute('aria-busy','false');
       }, 350);
       if (done) later(finish, 8200);
@@ -178,7 +183,9 @@
     }
     later(heartbeat, 60000);
   }
+  let fastUntil = 0;
   function start(sequence, manual = false) {
+    fastUntil = 0;
     const reconnect = manual && paused;
     if (manual) paused = false;
     stop();
@@ -201,6 +208,7 @@
         if (!window.history.state?.busBoard)
           window.history.pushState({...window.history.state, busBoard:true}, '');
       } catch { return fail(); }
+      if (auto && provider.fastStart?.()) fastUntil = Date.now() + 3000;
       if (auto) stream();
       else once([...(sequence || items)]);
     }, reconnect);
@@ -223,6 +231,13 @@
   });
   window.addEventListener('popstate', () => {
     if (!running || dialog.open || window.history.state?.busBoard) return;
+    if (Date.now() < fastUntil && provider.fastStart?.() && eligible()) {
+      // An early provider back() can mean stale city storage. Reconnect
+      // once with the full grace period, keeping the user on the board.
+      paused = true;
+      start(null, true);
+      return;
+    }
     fail();
   });
   function visibility() {

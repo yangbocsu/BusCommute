@@ -1,5 +1,6 @@
 (function(){
   'use strict';
+  if(window.switchingVersion)return;
   const C=window.BusCommuteCore, $=id=>document.getElementById(id);
   let db,names=[],config=null,mode='go',storageNotice='';
   let storage;try{storage=window.localStorage}catch(e){storage=null}
@@ -191,8 +192,15 @@
   async function start(){
     try{
       if(!C||!city)throw new Error('页面脚本加载失败，请重新加载。');
-      const response=await fetch('./routes.json');if(!response.ok)throw new Error('线路数据库读取失败（HTTP '+response.status+'）');
+      const response=await (window.routeRequest || fetch('./routes.json?v=V0208'));
+      if(!response)throw new Error('线路数据库读取失败，请检查网络。');
+      if(!response.ok)throw new Error('线路数据库读取失败（HTTP '+response.status+'）');
       db=C.validateCatalog(await response.json());mode=autoDirection();
+      // Commit a switch only after the destination catalog validates.
+      if(location.search && new URLSearchParams(location.search).get('current')==='V0208'){
+        try{storage?.removeItem('buscommute.version')}catch{}
+        try{window.history.replaceState(window.history.state,'',location.pathname+location.hash)}catch{}
+      }
       const result=C.readConfig(db,storage);config=result.config;storageNotice=result.error;
       const navigation=window.performance?.getEntriesByType?.('navigation')?.[0];
       restoreVisit(navigation?.type==='back_forward'||window.performance?.navigation?.type===2);
@@ -205,5 +213,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0207').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0208').catch(()=>{}));
 })();

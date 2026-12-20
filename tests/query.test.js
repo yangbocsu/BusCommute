@@ -113,3 +113,21 @@ assert.equal(queryBody.child.src,cityUrl('G222'));
 queryPanel.close();
 assert.equal(timers.size,0);
 console.log('PASS warm start, one click, bounded recovery, user back, offline, timeouts, search and encoding');
+
+// The short wait is only for a recently displayed board, never the first load.
+let stamp=null, preparedCount=0;
+window.localStorage={getItem:()=>stamp,setItem:(_,v)=>stamp=v,removeItem:()=>stamp=null};
+const board=()=>window.BusQuery.preparePreviews(()=>preparedCount++);
+const reset=()=>{window.BusQuery.preparePreviews(null);window.fire('offline')};
+reset();board();ids.cityLoader.child.onload();tick(500);assert.equal(preparedCount,0);
+tick(1500);assert.equal(preparedCount,1);reset();
+window.BusQuery.rememberPreview(true);
+board();ids.cityLoader.child.onload();tick(500);assert.equal(preparedCount,2);reset();
+stamp=String(Date.now()-25*3600000);
+board();ids.cityLoader.child.onload();tick(500);assert.equal(preparedCount,2);
+tick(1500);assert.equal(preparedCount,3);reset();
+window.BusQuery.rememberPreview(true);
+window.BusQuery.preparePreviews(()=>preparedCount++,true);
+assert.equal(stamp,null);ids.cityLoader.child.onload();tick(500);assert.equal(preparedCount,3);
+tick(1500);assert.equal(preparedCount,4);reset();
+console.log('PASS first, warm, expired and forced full city initialization');

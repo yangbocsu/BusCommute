@@ -1,6 +1,7 @@
 // Both sources are cumulative. Send each new event to only one of them.
 (() => {
   'use strict';
+  if (window.switchingVersion) return;
   if (location.origin!=='https://yangbocsu.github.io'||!location.pathname.startsWith('/BusCommute/')) return;
   const legacy='https://buscommute-count-yb.relaxedtapioca64.chatgpt.site/api/count';
   const base='https://abacus.jasoncameron.dev/', ns='buscommute-yangbocsu-5a4b5d62';

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a41">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="通勤公交">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<link rel="icon" href="../../icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>象山公交通勤助手</title>
+<style>
+:root{color-scheme:light;--bg:#edf3f7;--surface:#fff;--ink:#142d43;--muted:#546d80;--border:#d9e4ec;--blue:#126eab;--soft:#e9f2fa;--teal:#087f75;--warn:#8d4e16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}main{max-width:540px;margin:auto;padding:0 15px max(24px,env(safe-area-inset-bottom))}header{margin:0 -15px 15px;background:#102a41;color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 20px;border-radius:0 0 22px 22px}h1{font-size:28px;letter-spacing:-.03em;margin:8px 0 4px}h2{font-size:20px;margin:0 0 8px}p{margin:4px 0;line-height:1.55}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.kicker{font-size:12px;color:#9ec8df;letter-spacing:.1em}.version{font-size:12px;border:1px solid #37647e;color:#cfe5f4;padding:4px 8px;border-radius:20px;white-space:nowrap}.subtitle{color:#bed7e7;font-size:14px}.settingsBtn{background:#28475e;color:#fff;border:1px solid #52758c;border-radius:10px;min-height:44px;padding:0 12px;white-space:nowrap}
+button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #67b4f0;outline-offset:2px}button:disabled{opacity:.45;cursor:default}button{min-height:44px}input,select{border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;min-height:46px;padding:9px 11px;font-size:16px}select{padding-right:8px}
+[hidden]{display:none!important}.panel,.route-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 8px #102a4108}.panel{padding:16px}.field{margin:15px 0 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}.field input{margin-bottom:7px}.hint{font-size:13px;color:var(--muted);line-height:1.55}.actions{display:flex;gap:9px;margin-top:16px}.primary,.secondary{border-radius:11px;min-height:46px;padding:0 14px;font-weight:700;flex:1}.primary{background:var(--blue);border:1px solid var(--blue);color:#fff}.secondary{background:var(--surface);border:1px solid var(--border);color:var(--ink)}.notice{padding:12px;background:var(--soft);border-radius:11px;font-size:14px;color:var(--ink);margin-top:12px;line-height:1.55}.warning{color:var(--warn)}.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.count{padding:10px;background:var(--soft);border-radius:10px;font-size:13px}.count strong{display:block;font-size:18px;margin:3px 0}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#dce6ee;padding:5px;border-radius:14px;margin:12px 0}.tab{border:0;background:transparent;color:#466477;border-radius:10px;font-weight:700;min-height:46px}.tab[aria-pressed=true]{background:var(--surface);color:var(--blue);box-shadow:0 2px 5px #152e4414}
+.trip{margin:14px 2px}.trip strong{font-size:18px;line-height:1.5}.trip small{display:block;color:var(--muted);font-size:13px;margin-top:4px}.route-card{margin-bottom:11px;overflow:hidden}.route-head{display:flex;align-items:center;gap:11px;padding:14px}.route-badge{min-width:72px;padding:10px 8px;background:var(--blue);color:#fff;text-align:center;font-weight:800;font-size:23px;border-radius:11px;letter-spacing:-.03em}.route-badge.teal{background:var(--teal)}.route-info{flex:1;min-width:0}.route-info strong{font-size:15px;line-height:1.4;display:block}.route-info small{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}.direct{display:flex;min-height:46px;align-items:center;justify-content:center;background:var(--soft);color:var(--blue);font-weight:750;text-decoration:none;border-radius:10px;padding:0 11px;font-size:14px;white-space:nowrap}.card-note{padding:9px 14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}.empty{padding:24px 16px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:6px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}.network{font-size:13px;color:var(--muted);margin:10px 2px;line-height:1.5}footer{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}footer a{color:var(--blue)}
+@media(max-width:360px){main{padding-left:10px;padding-right:10px}header{margin-left:-10px;margin-right:-10px}.route-head{padding:10px;gap:8px}.route-badge{min-width:60px;font-size:20px}.direct{font-size:12px;padding:0 8px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101c27;--surface:#192b3a;--ink:#e3eef8;--muted:#a8bfcd;--border:#324654;--blue:#83caff;--soft:#263e52;--teal:#087f75;--warn:#f0b67d}.tabs{background:#243744}.tab{color:#b1c9da}.primary,.route-badge{background:#136eab;border-color:#136eab}.route-badge.teal{background:#087f75}}
+
+.stats{display:flex;flex-wrap:wrap;gap:5px 20px;border-top:1px solid #345069;padding-top:12px;margin:13px 0 -4px;color:#bed7e7;font-size:14px}
+.stats span{white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
+.stats b{color:white;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.2}
+.stats svg{align-self:center;color:#9cdcd7;flex:none}
+.query-mode{margin:15px 0;padding:0;min-width:0;border:0}
+.query-mode legend{padding:0;font-size:14px;font-weight:700}
+.query-mode .tabs{margin:7px 0}
+.query-mode label{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;cursor:pointer}
+.query-mode input{width:16px;min-height:0;height:16px;margin:0;padding:0;accent-color:var(--blue)}
+.query-mode label:has(:checked){color:var(--blue);background:var(--surface);box-shadow:0 2px 5px #152e4414}
+@media(max-width:360px){.query-mode label{font-size:13px;gap:4px}}
+.version-choice{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.version-choice .secondary{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;margin-top:12px}
+.version-choice .hint{margin:6px 0 0}
+</style>
+<link rel="stylesheet" href="./query.css?v=V0207">
+<script defer src="./route-core.js?v=V0207"></script>
+<script defer src="./query.js?v=V0207"></script>
+<script defer src="./city.js?v=V0207"></script>
+<script defer src="./arrivals.js?v=V0207"></script>
+<script defer src="./app.js?v=V0207"></script>
+</head>
+<body>
+<main>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V0207</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<div class="stats" role="group" aria-label="全站累计统计">
+<span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
+<span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
+</div></header>
+<div id="loading" class="panel" role="status"><strong>正在读取线路数据库…</strong><p class="hint">仅首次加载需要网络。</p></div>
+<section id="errorPane" class="panel" hidden role="alert"><h2>无法加载线路数据库</h2><p id="loadError"></p><button class="primary" id="retryBtn" type="button">重新加载</button></section>
+<section id="configPane" class="panel" hidden aria-labelledby="configTitle">
+<h2 id="configTitle">通勤设置</h2><p class="hint">按线路筛选站点，保存后首页显示所有可直达的公交。</p>
+<form id="configForm">
+<fieldset class="query-mode" aria-describedby="modeHint">
+  <legend>实时查询方式</legend>
+  <div class="tabs">
+    <label class="tab"><input type="radio" name="queryMode" value="direct" id="directMode" checked>官网直达</label>
+    <label class="tab"><input type="radio" name="queryMode" value="inline" id="inlineMode">内嵌查询</label>
+  </div>
+  <p class="hint" id="modeHint">已连接象山公交时直接跳转官网。首次使用时自动在全屏页打开候车站，无需手动选择线路。</p>
+</fieldset>
+<div class="tabs" role="group" aria-label="按线路筛选站点" style="margin-top:12px">
+<button type="button" class="tab" id="line130" aria-pressed="true">130路</button>
+<button type="button" class="tab" id="lineG222" aria-pressed="false">G222路</button>
+</div>
+<div class="field"><label for="origin">起点（家）</label><input type="search" id="originSearch" placeholder="搜索起点站" aria-label="搜索起点站" autocomplete="off"><select id="origin" required aria-label="选择起点"></select></div>
+<div class="row-between" style="margin-top:10px"><span class="hint">可按站名关键字筛选</span><button class="secondary" style="flex:none" type="button" id="swapBtn">交换起终点</button></div>
+<div class="field"><label for="destination">终点（公司）</label><input type="search" id="destinationSearch" placeholder="搜索终点站" aria-label="搜索终点站" autocomplete="off"><select id="destination" required aria-label="选择终点"></select></div>
+<div class="counts"><div class="count">上班可乘线路<strong id="goCount">—</strong><span id="goMatches"></span></div><div class="count">下班可乘线路<strong id="backCount">—</strong><span id="backMatches"></span></div></div>
+<p class="notice" id="configMessage" role="status">选择站点后自动匹配。</p>
+<div class="actions"><button id="cancelBtn" class="secondary" type="button" hidden>取消</button><button id="saveBtn" class="primary" type="submit" disabled>保存通勤配置</button></div>
+<button id="defaultBtn" class="secondary" style="width:100%;margin-top:9px" type="button">恢复默认 · 客运东站 ↔ 金通路首末站</button>
+</form>
+<div class="version-choice">
+  <strong>应用版本 · V0207</strong>
+  <p class="hint">切换后沿用已保存的通勤配置。此浏览器会记住你的版本选择。</p>
+  <a id="switchVersion" class="secondary" href="../../?current=V0208">返回最新版 V0208</a>
+</div>
+</section>
+<section id="homePane" hidden aria-label="公交查询">
+<div class="tabs" role="group" aria-label="通勤方向"><button class="tab" id="goBtn" type="button" aria-pressed="true">☀ 上班</button><button class="tab" id="backBtn" type="button" aria-pressed="false">☾ 下班</button></div>
+<div id="trip" class="trip"><strong id="tripTitle"></strong><small id="tripNote"></small></div>
+<div class="arrival-bar" id="arrivalBar" hidden>
+  <div class="arrival-title"><strong>到站预报</strong><span id="arrivalHint" role="status">连接中…</span></div>
+  <button type="button" id="autoArrivals" role="switch" aria-checked="true">自动刷新<span aria-hidden="true"></span></button>
+  <button type="button" id="reloadArrivals" aria-label="刷新到站预报">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg><span id="arrivalAction">刷新</span>
+  </button>
+</div>
+<div id="cards"></div>
+<p class="hint" id="departureHint" hidden>“预计发车”指线路始发站的发车时间。</p>
+<p class="network" id="homeStatus" role="status"></p>
+<button class="secondary" type="button" id="recoverQuery" hidden>在本页查看到站信息</button>
+</section>
+<noscript><div class="panel"><strong>此网页需要 JavaScript</strong><p><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">打开象山公交官网</a></p></div></noscript>
+<footer id="footer">线路覆盖：130路、G222路双向 · 数据核验 2026-12-13<br>静态站点可离线读取；实时到站数据由掌上公交提供，需要联网。<br><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="officialHome" target="_self">象山公交官网</a></footer>
+</main>
+<div id="cityLoader" hidden inert></div>
+<dialog id="queryPanel" aria-labelledby="queryTitle" aria-describedby="queryHint">
+  <div class="query-head">
+    <div><h2 id="queryTitle">查线路</h2><p id="queryHint"></p></div>
+    <button type="button" class="settingsBtn" id="queryClose">关闭</button>
+  </div>
+  <form id="queryForm" role="search">
+    <div class="row-between">
+      <input type="search" id="lineText" placeholder="线路号或站名" aria-label="线路号或站名" maxlength="32" enterkeyhint="search" autocomplete="off" required>
+      <button type="submit" class="primary">搜索</button>
+    </div>
+    <div class="suggestions">常用线路<button type="button" data-line="130">130 路</button><button type="button" data-line="G222">G222 路</button></div>
+  </form>
+  <div id="queryBody"><p id="queryMessage" role="status"></p></div>
+  <div class="query-foot">
+    <span>数据来自掌上公交</span>
+    <button type="button" id="queryRetry">重试</button>
+    <a id="queryExternal" href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">官网查询 ↗</a>
+  </div>
+</dialog>
+<script defer src="./counter.js?v=V0207"></script>
+</body>
+</html>

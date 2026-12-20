@@ -90,3 +90,13 @@ recover(go);assert.match(ids.arrivalHint.textContent,/已暂停/);assert(!pendin
 assert.equal(ids.autoArrivals['aria-checked'],'false');
 toggle();mount();both(go);recover([]);assert(!marker&&!timers.size);
 console.log('PASS default all routes, one-shot, guard, timeout, switch, direction, background and errors');
+
+let fast=true,retries=0;
+window.BusQuery.fastStart=()=>fast;
+window.BusQuery.preparePreviews=(fn,reconnect)=>{pending=fn;if(reconnect){retries++;fast=false}};
+marker=null;
+const warm=boot();
+warm(go);mount();both(go);
+history.back();empty(go);assert.equal(retries,1);mount();both(go);
+history.back();empty(go);assert.equal(retries,1);assert(!timers.size&&!marker);
+console.log('PASS only one automatic retry after early warm-start reversal');
