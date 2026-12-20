@@ -8,8 +8,8 @@
   const mobile = /Android|iPhone|SymbianOS|Windows Phone|iPad|iPod/.test(navigator.userAgent);
   const guard = 'buscommute.board.active';
   const timers = new Set();
-  let items = [], current = null, frame = null, generation = 0;
-  let auto = false, paused = false, running = false, away = false, preferred = '';
+  let items = [], generation = 0;
+  let paused = false, running = false, away = false;
   let visible = !document.hidden;
   // A normal close clears the marker. A killed WebContent process cannot.
   // Avoid a crash/reload loop, but always let the rider start manually.
@@ -17,6 +17,7 @@
     const age = Date.now() - Number(sessionStorage.getItem(guard));
     paused = age >= 0 && age < 120000;
   } catch {}
+  let auto = !paused;
   function mark(active) {
     try {
       if (active) sessionStorage.setItem(guard, String(Date.now()));
@@ -41,7 +42,7 @@
     refresh.disabled = toggle.disabled = navigator.onLine === false;
     for (const item of items) {
       item.button.disabled = refresh.disabled;
-      item.button.textContent = auto ? '切到此线' : '查一次';
+      item.button.hidden = auto;
     }
   }
   function make(tag, cls, text) {
@@ -58,8 +59,7 @@
     button.type = 'button';
     button.setAttribute('aria-label',route.line+' 查看到站预报');
     button.addEventListener('click', () => {
-      if (!items.includes(item)) return;
-      preferred = route.line;
+      if (auto || !items.includes(item)) return;
       start([item], true);
     });
     top.append(label,button);
@@ -77,27 +77,24 @@
     slot.replaceChildren(top,list);
     slot.setAttribute('aria-busy','false');
   }
-  function release() {
-    if (frame) {
-      frame.onload = frame.onerror = null;
-      frame.remove();
-      frame = null;
+  function release(item) {
+    const view = item.view;
+    if (view) {
+      view.onload = view.onerror = null;
+      view.remove();
+      item.view = null;
     }
-    if (current) {
-      current.slot.setAttribute('aria-busy','false');
-      current.label.textContent = '静态站点图';
-      current = null;
-    }
+    item.slot.setAttribute('aria-busy','false');
+    item.label.textContent = '静态站点图';
   }
   function stop() {
     generation++;
     provider.preparePreviews(null);
     for (const id of timers) clearTimeout(id);
     timers.clear();
-    release();
+    for (const item of items) release(item);
     if (running) mark(false);
     running = false;
-    for (const item of items) item.label.textContent = '静态站点图';
   }
   function suspend() {
     stop();
@@ -109,55 +106,77 @@
     auto = false;
     controls('请点刷新重试');
   }
-  function next(queue) {
+  function render(item, done) {
     if (!eligible()) return suspend();
-    release();
-    if (!queue.length) {
-      stop();
-      controls('单次预报已结束');
-      return;
-    }
-    const item = current = queue.shift();
     const {slot, route} = item;
-    const view = frame = make('iframe', mobile ? 'arrival-view' : 'arrival-view desktop');
+    const view = item.view = make('iframe', mobile ? 'arrival-view' : 'arrival-view desktop');
     view.title = route.line + ' · ' + route.start.name + ' · 掌上公交到站预报';
     view.setAttribute('sandbox','allow-scripts allow-same-origin');
     view.setAttribute('allow',"geolocation 'none'");
     view.setAttribute('inert','');
     view.tabIndex = -1;
     view.referrerPolicy = 'strict-origin-when-cross-origin';
-    controls(route.line + (auto ? ' · 约 10 秒' : ' · 单次'));
     slot.setAttribute('aria-busy','true');
     item.label.textContent = '加载预报中…';
-    for (const waiting of queue) waiting.label.textContent = '等待查询';
     let loaded = false;
     const finish = () => {
-      if (frame !== view) return;
-      release();
-      if (queue.length) later(() => next(queue), 450);
-      else next(queue);
+      if (item.view !== view) return;
+      release(item);
+      if (done) return done();
+      // A slow or failed card must not tear down the other live routes.
+      item.label.textContent = '加载失败，请点刷新';
+      if (items.every(i => i.failed)) fail();
+    };
+    const error = () => {
+      if (item.view !== view) return;
+      item.failed = true;
+      finish();
     };
     view.onload = () => {
-      if (frame !== view || loaded) return;
+      if (item.view !== view || loaded) return;
       loaded = true;
       later(() => {
-        if (frame !== view) return;
+        if (item.view !== view) return;
         view.classList.add('ready');
         slot.setAttribute('aria-busy','false');
       }, 350);
-      if (!auto) later(finish, 8200);
+      if (done) later(finish, 8200);
     };
-    view.onerror = () => { if (frame === view) fail(); };
+    view.onerror = error;
     view.src = route.url;
     slot.append(view);
-    // Even a delayed load event must not keep a single preview alive until
-    // the provider's second request, scheduled 10s after the first one.
-    if (!auto) later(finish, 8900);
-    else {
-      later(() => { if (frame === view && !loaded) fail(); }, 18000);
-      const heartbeat = () => { if (frame === view) { mark(true); later(heartbeat, 60000); } };
+    // Only a manual one-shot should expire before the provider's next poll.
+    if (done) later(finish, 8900);
+    else later(() => { if (!loaded) error(); }, 18000);
+  }
+  function once(queue) {
+    const item = queue.shift();
+    controls(item.route.line + ' · 单次');
+    for (const waiting of queue) waiting.label.textContent = '等待查询';
+    render(item, () => {
+      if (queue.length) later(() => once(queue), 450);
+      else {
+        stop();
+        controls('单次预报已结束');
+      }
+    });
+  }
+  function stream() {
+    // Each official page polls independently. Stagger only the initial
+    // navigation and keep one shared crash marker for the whole board.
+    controls('约 10 秒更新');
+    items.forEach((item, index) => {
+      item.failed = false;
+      if (index) {
+        item.label.textContent = '等待查询';
+        later(() => render(item), 900 * index);
+      } else render(item);
+    });
+    function heartbeat() {
+      mark(true);
       later(heartbeat, 60000);
     }
+    later(heartbeat, 60000);
   }
   function start(sequence, manual = false) {
     const reconnect = manual && paused;
@@ -165,7 +184,7 @@
     stop();
     if (!eligible()) return suspend();
     if (paused) return controls('已暂停 · 点刷新');
-    const chosen = sequence || (auto ? [items.find(i => i.route.line === preferred) || items[0]] : items);
+    if (!auto && !manual) return controls('自动刷新已关');
     const token = generation;
     running = true;
     mark(true);
@@ -182,7 +201,8 @@
         if (!window.history.state?.busBoard)
           window.history.pushState({...window.history.state, busBoard:true}, '');
       } catch { return fail(); }
-      next([...chosen]);
+      if (auto) stream();
+      else once([...(sequence || items)]);
     }, reconnect);
   }
   function show(nextItems) {
@@ -195,10 +215,8 @@
   refresh.addEventListener('click', () => start(null,true));
   toggle.addEventListener('click', () => {
     auto = !auto;
-    if (auto) {
-      if (current) preferred = current.route.line;
-      start(null,true);
-    } else {
+    if (auto) start(null,true);
+    else {
       stop();
       controls('自动刷新已关');
     }
@@ -220,7 +238,7 @@
   new MutationObserver(() => {
     if (dialog.open) suspend();
     else if (items.length && auto) start();
-    else controls('单次查询');
+    else controls(paused ? '已暂停 · 点刷新' : '自动刷新已关');
   }).observe(dialog, {attributes:true, attributeFilter:['open']});
   window.BusArrivals = Object.freeze({show,suspend});
 })();

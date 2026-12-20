@@ -55,7 +55,8 @@ body:has(#queryPanel[open]){overflow:hidden}
   --board-scale:.765306;
   position:relative;isolation:isolate;overflow:hidden;
   /* Leave one more 21px character cell per extra row in long stop names. */
-  height:calc((366px + 21px * var(--extra-rows,0)) * var(--board-scale));
+  --board-height:calc(366px + 21px * var(--extra-rows,0));
+  height:calc(var(--board-height) * var(--board-scale));
   background:var(--surface);border-top:1px solid var(--border);
   color:var(--muted);font-size:14px;text-align:center;
 }
@@ -93,7 +94,9 @@ body:has(#queryPanel[open]){overflow:hidden}
    dispatch time). The desktop provider adds a 46px title. */
 .arrival-view{
   --board-top:84px;
-  position:absolute;left:50%;top:0;width:504px;height:735px;visibility:hidden;border:0;pointer-events:none;
+  position:absolute;left:50%;top:0;width:504px;
+  /* Keep the provider's map button below the crop without rendering a full screen. */
+  height:calc(var(--board-top) + var(--board-height) + 110px);visibility:hidden;border:0;pointer-events:none;
   transform-origin:0 0;transform:scale(var(--board-scale)) translate(-50%,calc(-1 * var(--board-top)));
   color-scheme:light;background:white
 }
