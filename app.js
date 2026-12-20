@@ -83,17 +83,15 @@
     const options=[...C.match(db,q.origin,q.destination),...C.match(db,q.destination,q.origin)];
     selectLine(options.find(r=>r.line===q.line)?.line||options[0].line,q.origin,q.destination);
     $('subtitle').textContent='设置通勤站点和实时查询方式';
-    if(!config&&!city.isReady())window.BusQuery?.prepare?.();
     if(storageNotice&&!config)$('configMessage').textContent=storageNotice+' '+$('configMessage').textContent;
   }
   // The provider starts at stop 1 for orders 1–6, then shows three
   // preceding stops. Size the eight columns from the local catalog only.
-  function extraStationRows(route){
+  function nearbyStations(route){
     const {stations}=db.routes.find(r=>r.line===route.line&&r.direction===route.direction);
     const order=route.start.order;
     const first=order<=6?0:Math.max(0,Math.min(order-4,stations.length-8));
-    const longest=Math.max(6,...stations.slice(first,first+8).map(s=>s.name.length));
-    return Math.min(3,longest-6);
+    return stations.slice(first,first+8);
   }
   function renderHome(){
     if(!config){showConfig();return}
@@ -111,7 +109,6 @@
     const online=navigator.onLine!==false;
     const full=!inline&&!city.isReady();
     const canDisplay=Boolean(window.BusQuery&&$('queryPanel').showModal);
-    if(matches.length&&(inline||full))window.BusQuery?.prepare?.();
     const recover=$('recoverQuery');
     const missed=returned?.quickReturn&&matches.find(r=>r.line===returned.line);
     recover.hidden=!missed||!canDisplay||inline||!online;
@@ -142,10 +139,12 @@
       direct.setAttribute('aria-label',route.line+' 开往 '+route.terminal+' 在 '+route.start.name+' 查看实时到站');
       header.append(badge,info,direct);card.append(header);
       const slot=el('div','arrival-slot','正在连接象山公交…');
-      slot.style.setProperty('--extra-rows',extraStationRows(route));
+      const stations=nearbyStations(route);
+      const longest=Math.max(6,...stations.map(s=>s.name.length));
+      slot.style.setProperty('--extra-rows',Math.min(5,longest-6));
       slot.setAttribute('aria-label',route.line+' · '+route.start.name+'到站预报');
       slot.setAttribute('role','group');
-      if(window.BusArrivals)previews.push({slot,route});
+      if(window.BusArrivals)previews.push({slot,route,stations});
       else slot.textContent='请点实时查询查看到站信息。';
       card.append(slot);cards.append(card);
     }
@@ -185,7 +184,7 @@
       config=result.config;storageNotice=result.error;renderHome();
     });
     $('cancelBtn').addEventListener('click',renderHome);$('settingsBtn').addEventListener('click',showConfig);
-    $('goBtn').addEventListener('click',()=>{mode='go';renderHome()});$('backBtn').addEventListener('click',()=>{mode='back';renderHome()});
+    $('goBtn').addEventListener('click',()=>{if(mode!=='go'){mode='go';renderHome()}});$('backBtn').addEventListener('click',()=>{if(mode!=='back'){mode='back';renderHome()}});
     window.addEventListener('online',()=>{if(!$('homePane').hidden)renderHome()});
     window.addEventListener('offline',()=>{if(!$('homePane').hidden)renderHome()});
   }
@@ -206,5 +205,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0205').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0206').catch(()=>{}));
 })();

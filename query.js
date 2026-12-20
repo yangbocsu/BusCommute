@@ -162,6 +162,7 @@
     $('queryHint').textContent = route ? '开往 ' + route.terminal + ' · 第 ' + route.start.order + ' 站上车' : '象山县 · 掌上公交';
     field.value = '';
     fallback.href = cityUrl(current.text);
+    window.BusArrivals?.suspend();
     panel.showModal();
     if (route) {
       load();
@@ -259,8 +260,13 @@
   });
   // Share one city initialization with the homepage, including after retries.
   function preparePreviews(callback, reconnect = false) {
+    if (!callback) {
+      // The city loader runs a map too. Release it before mounting a board.
+      if (onPrepared && !waiting) removeCity();
+      onPrepared = null;
+      return;
+    }
     onPrepared = callback;
-    if (!callback) return;
     if (reconnect) stopCity();
     if (prepared) callback(true);
     else prepare(true);

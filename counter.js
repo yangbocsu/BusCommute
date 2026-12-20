@@ -8,14 +8,18 @@
   const read=k=>{try{return localStorage.getItem(key+k)}catch{return null}};
   const save=(k,v)=>{try{localStorage.setItem(key+k,v)}catch{}};
   const json=(k,fallback)=>{try{return JSON.parse(read(k))??fallback}catch{return fallback}};
+  const record=value=>value && typeof value==='object' && !Array.isArray(value) ? value : {};
   const valid=n=>Number.isSafeInteger(n)&&n>=0;
-  const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+  function random(){
+    try{return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')}
+    catch{return null}
+  }
   // Verified D1 snapshot at the upgrade. Never assume an unreachable source is empty.
   const prior={"visitors":1,"uses":2};
-  const old=json('totals',{}), counts=json('parts',{}), sources=['original','public'];
+  const old=record(json('totals',{})), counts=record(json('parts',{})), sources=['original','public'];
   const migrated=!read('parts')&&names.every(n=>valid(old[n]));
   for (const source of sources) {
-    if (!counts[source]||typeof counts[source]!=='object') counts[source]={};
+    counts[source]=record(counts[source]);
     for(const name of names){
       const c=counts[source][name];
       if(source==='original')counts[source][name]=Math.max(prior[name],valid(c)?c:0,migrated?old[name]:0);
@@ -23,7 +27,7 @@
     }
   }
   let id=read('id');
-  if(!/^[a-f0-9]{32}$/.test(id)){save('id',random());id=read('id')}
+  if(!/^[a-f0-9]{32}$/.test(id)){const value=random();if(value)save('id',value);id=value&&read('id')===value?value:null}
   if(migrated&&id)save('registered','yes');
   let queue=json('queue',[]);
   queue=Array.isArray(queue)?queue.filter(q=>/^query:[a-f0-9]{32}$/.test(q)):[];
@@ -32,11 +36,13 @@
     queue.push(pending);save('queue',JSON.stringify(queue));save('pending','');
   }
   const ready=new Set(), working=new Set();
-  let refreshing=false,last=0,retryTimer,attempt=0;
+  let refreshing=false,last=0;
   function paint(){
     for(const n of names){
-      const v=counts.public[n]??0;
-      $(n).textContent=valid(v)?(v+counts.original[n]).toLocaleString('zh-CN'):'—';
+      const total=counts.public[n]+counts.original[n];
+      const value=valid(total)?total:old[n];
+      const node=$(n);
+      if(node)node.textContent=valid(value)?value.toLocaleString('zh-CN'):'—';
     }
   }
   function merge(source,part){
@@ -45,7 +51,7 @@
   }
   async function request(url,options={}){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),12000);
+    const timer=setTimeout(()=>controller.abort(),5000);
     try{
       const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal,...options});
       const d=await r.json().catch(()=>null);
@@ -75,10 +81,6 @@
       return false;
     }
   }
-  function schedule(){
-    if(retryTimer||attempt>=3||navigator.onLine===false)return;
-    retryTimer=setTimeout(()=>{retryTimer=null;refresh()},[4000,15000,30000][attempt++]);
-  }
   function remove(q){queue=queue.filter(x=>x!==q);save('queue',JSON.stringify(queue))}
   async function send(q){
     const visit=q.startsWith('visit:'), name=visit?'visitors':'uses';
@@ -93,7 +95,6 @@
     else{
       if(visit)save('registered','');
       else if(!queue.includes(q)){queue.push(q);save('queue',JSON.stringify(queue))}
-      schedule();
     }
     working.delete(q);paint();
   }
@@ -106,25 +107,24 @@
     if(document.hidden||refreshing)return;
     if(navigator.onLine===false){paint();return}
     refreshing=true;last=Date.now();paint();
-    const legacyRead=access('original');
-    await Promise.all(names.map(n=>access(n)));
-    if(ready.has('visitors')&&ready.has('uses'))await flush();
-    await legacyRead;
-    await flush();
-    refreshing=false;
-    if(ready.size===3){attempt=0;clearTimeout(retryTimer);retryTimer=null}
-    else if(!ready.has('visitors')||!ready.has('uses'))schedule();
-    paint();
+    try {
+      const legacyRead=access('original');
+      await Promise.all(names.map(n=>access(n)));
+      if(ready.has('visitors')&&ready.has('uses'))await flush();
+      await legacyRead;
+      await flush();
+    } catch { /* Statistics are optional. Keep the last usable totals. */ }
+    finally {refreshing=false;paint()}
   }
   document.addEventListener('click',e=>{
     if(!e.target.closest?.('#cards a.direct'))return;
-    const q='query:'+random();queue.push(q);save('queue',JSON.stringify(queue));
-    void send(q);
+    const value=random();if(!value)return;
+    const q='query:'+value;queue.push(q);save('queue',JSON.stringify(queue));
+    void send(q).catch(()=>{});
   },{capture:true,passive:true});
   window.addEventListener('online',refresh);
   window.addEventListener('offline',paint);
-  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-  document.addEventListener('visibilitychange',()=>{if(Date.now()-last>1500)refresh()});
-  setInterval(()=>{if(Date.now()-last>=55000)refresh()},60000);
+  document.addEventListener('visibilitychange',()=>{if(Date.now()-last>60000)refresh()});
+  // No retry loop or periodic network work when a counter is down.
   paint();refresh();
 })();

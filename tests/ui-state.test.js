@@ -36,7 +36,7 @@ async function boot(){
   d.goBtn.fire('click');let links=traverse(d.cards,'a');assert.equal(links.length,2);assert.equal(d.directMode.checked,true);
   const extraRows=()=>traverse(d.cards,'div').filter(x=>x.className==='arrival-slot').map(x=>x.style['--extra-rows']);
   assert.deepEqual(extraRows(),['0','0']);
-  assert(d.prepared && d.recoverQuery.hidden);
+  assert(!d.prepared && d.recoverQuery.hidden);
   assert(!html.includes('返回本页再点') && !html.includes('cityGuide'));
   links[0].fire('click');assert(d.full);assert(d.queried.url.endsWith('stationorder=25'));
   links[1].fire('click');assert(d.full);assert(d.queried.url.endsWith('stationorder=2'));
