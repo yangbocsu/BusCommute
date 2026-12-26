@@ -192,12 +192,12 @@
   async function start(){
     try{
       if(!C||!city)throw new Error('页面脚本加载失败，请重新加载。');
-      const response=await (window.routeRequest || fetch('./routes.json?v=V0208'));
+      const response=await (window.routeRequest || fetch('./routes.json?v=V0209'));
       if(!response)throw new Error('线路数据库读取失败，请检查网络。');
       if(!response.ok)throw new Error('线路数据库读取失败（HTTP '+response.status+'）');
       db=C.validateCatalog(await response.json());mode=autoDirection();
       // Commit a switch only after the destination catalog validates.
-      if(location.search && new URLSearchParams(location.search).get('current')==='V0208'){
+      if(location.search && ['V0208','V0209'].includes(new URLSearchParams(location.search).get('current'))){
         try{storage?.removeItem('buscommute.version')}catch{}
         try{window.history.replaceState(window.history.state,'',location.pathname+location.hash)}catch{}
       }
@@ -213,5 +213,5 @@
   }
   $('retryBtn').addEventListener('click',()=>location.reload());
   start();
-  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0208').catch(()=>{}));
+  if('serviceWorker'in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=V0209').catch(()=>{}));
 })();

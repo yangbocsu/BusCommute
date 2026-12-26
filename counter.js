@@ -30,11 +30,27 @@
   let id=read('id');
   if(!/^[a-f0-9]{32}$/.test(id)){const value=random();if(value)save('id',value);id=value&&read('id')===value?value:null}
   if(migrated&&id)save('registered','yes');
-  let queue=json('queue',[]);
-  queue=Array.isArray(queue)?queue.filter(q=>/^query:[a-f0-9]{32}$/.test(q)):[];
+  // Read the shared queue again before claiming an event. Another tab
+  // may already have uploaded it while this document was in the back cache.
+  let memoryQueue=[], memoryOnly=false;
+  function queued(){
+    if(memoryOnly)return memoryQueue;
+    const list=json('queue',[]);
+    return Array.isArray(list)?list.filter(q=>/^query:[a-f0-9]{32}$/.test(q)):[];
+  }
+  function storeQueue(list){
+    try{
+      if(!memoryOnly){localStorage.setItem(key+'queue',JSON.stringify(list));return}
+    }catch{memoryOnly=true}
+    memoryQueue=list;
+  }
+  function enqueue(q){
+    const list=queued();
+    if(!list.includes(q)){list.push(q);storeQueue(list)}
+  }
   const pending=read('pending');
-  if(/^query:[a-f0-9]{32}$/.test(pending)&&!queue.includes(pending)){
-    queue.push(pending);save('queue',JSON.stringify(queue));save('pending','');
+  if(/^query:[a-f0-9]{32}$/.test(pending)){
+    enqueue(pending);save('pending','');
   }
   const ready=new Set(), working=new Set();
   let refreshing=false,last=0;
@@ -82,27 +98,22 @@
       return false;
     }
   }
-  function remove(q){queue=queue.filter(x=>x!==q);save('queue',JSON.stringify(queue))}
+  function remove(q){storeQueue(queued().filter(x=>x!==q))}
   async function send(q){
     const visit=q.startsWith('visit:'), name=visit?'visitors':'uses';
-    if((!visit&&!queue.includes(q))||working.has(q)||navigator.onLine===false||visit&&read('registered')==='yes')return;
+    if((!visit&&!queued().includes(q))||working.has(q)||navigator.onLine===false||visit&&read('registered')==='yes')return;
     const channel=ready.has(name)?name:ready.has('original')?'original':null;
     if(!channel)return;
     working.add(q);
     // Public increments are not idempotent. Claim before navigation to avoid replay on return.
     if(channel!=='original'){if(visit)save('registered','yes');else remove(q)}
     const ok=await access(channel,q);
-    if(ok){if(visit)save('registered','yes');else remove(q)}
+    if(ok){if(visit)save('registered','yes');else if(channel==='original')remove(q)}
     else{
       if(visit)save('registered','');
-      else if(!queue.includes(q)){queue.push(q);save('queue',JSON.stringify(queue))}
+      else enqueue(q);
     }
     working.delete(q);paint();
-  }
-  async function flush(){
-    if(id)await send('visit:'+id);
-    for(const q of [...queue])await send(q);
-    paint();
   }
   async function refresh(){
     if(document.hidden||refreshing)return;
@@ -110,22 +121,37 @@
     refreshing=true;last=Date.now();paint();
     try {
       const legacyRead=access('original');
-      await Promise.all(names.map(n=>access(n)));
-      if(ready.has('visitors')&&ready.has('uses'))await flush();
+      // A slow visitor lookup must not delay counting the current use.
+      await Promise.all(names.map(async name=>{
+        if(!await access(name))await legacyRead;
+        if(name==='visitors'){
+          if(id)await send('visit:'+id);
+        }else{
+          for(const q of queued())await send(q);
+        }
+      }));
       await legacyRead;
-      await flush();
     } catch { /* Statistics are optional. Keep the last usable totals. */ }
     finally {refreshing=false;paint()}
   }
-  document.addEventListener('click',e=>{
-    if(!e.target.closest?.('#cards a.direct'))return;
+  function countUse(){
     const value=random();if(!value)return;
-    const q='query:'+value;queue.push(q);save('queue',JSON.stringify(queue));
+    const q='query:'+value;
+    enqueue(q);
     void send(q).catch(()=>{});
+  }
+  document.addEventListener('click',e=>{
+    const button=e.target.closest?.('#reloadArrivals');
+    if((button&&!button.disabled)||e.target.closest?.('#cards a.direct'))countUse();
   },{capture:true,passive:true});
   window.addEventListener('online',refresh);
   window.addEventListener('offline',paint);
   document.addEventListener('visibilitychange',()=>{if(Date.now()-last>60000)refresh()});
   // No retry loop or periodic network work when a counter is down.
+  // Once per new document or browser reload. Returning through browser
+  // history, switching foreground tabs and provider polling are not opens.
+  const nav=window.performance?.getEntriesByType?.('navigation')?.[0];
+  const restored=nav?.type==='back_forward'||window.performance?.navigation?.type===2;
+  if(!restored)countUse();
   paint();refresh();
 })();

@@ -10,16 +10,26 @@
 <script>
 (() => {
   // An explicit return always wins, even if local storage is read-only.
-  let previous = false;
-  try { previous = localStorage.getItem('buscommute.version') === 'V0207'; } catch {}
-  if (previous && new URLSearchParams(location.search).get('current') !== 'V0208' &&
+  let previous, configured;
+  try {
+    previous = localStorage.getItem('buscommute.version');
+    configured = !!localStorage.getItem('buscommute.config.v1');
+  } catch {}
+  if (['V0208','V0207'].includes(previous) && !new URLSearchParams(location.search).has('current') &&
       !location.pathname.includes('/versions/')) {
     window.switchingVersion = true;
-    location.replace('./versions/V0207/');
+    location.replace('./versions/'+previous+'/');
     return;
   }
+  // Warm the connection only. City setup still runs under the normal board guards.
+  if (configured && !document.hidden && navigator.onLine !== false && !navigator.connection?.saveData) {
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = 'https://h5.mygolbs.com';
+    document.head.append(link);
+  }
   // Fetch in parallel with the stylesheet and deferred scripts.
-  window.routeRequest = fetch('./routes.json?v=V0208').catch(() => null);
+  window.routeRequest = fetch('./routes.json?v=V0209').catch(() => null);
 })();
 </script>
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -50,16 +60,16 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 .version-choice .secondary{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;margin-top:12px}
 .version-choice .hint{margin:6px 0 0}
 </style>
-<link rel="stylesheet" href="./query.css?v=V0208">
-<script defer src="./route-core.js?v=V0208"></script>
-<script defer src="./query.js?v=V0208"></script>
-<script defer src="./city.js?v=V0208"></script>
-<script defer src="./arrivals.js?v=V0208"></script>
-<script defer src="./app.js?v=V0208"></script>
+<link rel="stylesheet" href="./query.css?v=V0209">
+<script defer src="./route-core.js?v=V0209"></script>
+<script defer src="./query.js?v=V0209"></script>
+<script defer src="./city.js?v=V0209"></script>
+<script defer src="./arrivals.js?v=V0209"></script>
+<script defer src="./app.js?v=V0209"></script>
 </head>
 <body>
 <main>
-<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V0208</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
+<header><div class="top"><span class="kicker">XIANGSHAN · COMMUTE</span><span class="version">V0209</span></div><div class="top"><h1>我的公交</h1><div class="header-tools"><a href="https://h5.mygolbs.com/index.html?areacode=xiangshan001" id="openSearch" class="settingsBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>查线路</a><button id="settingsBtn" class="settingsBtn" type="button" hidden>⚙ 设置</button></div></div><p class="subtitle" id="subtitle">设置一次，每天一键查询</p>
 <div class="stats" role="group" aria-label="全站累计统计">
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m3 4q3 1 3 6"/></svg>累计访客 <b id="visitors">—</b> 人</span>
 <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10l11 4-5 2-2 5zM7 2v3M2 7h3M3 3l2 2m8-2-2 2M3 13l2-2"/></svg>累计使用 <b id="uses">—</b> 次</span>
@@ -90,9 +100,9 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
 <button id="defaultBtn" class="secondary" style="width:100%;margin-top:9px" type="button">恢复默认 · 客运东站 ↔ 金通路首末站</button>
 </form>
 <div class="version-choice">
-  <strong>应用版本 · V0208</strong>
+  <strong>应用版本 · V0209</strong>
   <p class="hint">切换后沿用已保存的通勤配置。此浏览器会记住你的版本选择。</p>
-  <a id="switchVersion" class="secondary" href="./versions/V0207/?select=V0207">切回上一版 V0207</a>
+  <a id="switchVersion" class="secondary" href="./versions/V0208/?select=V0208">切回上一版 V0208</a>
 </div>
 </section>
 <section id="homePane" hidden aria-label="公交查询">
@@ -133,6 +143,6 @@ button,a,input,select{font:inherit;touch-action:manipulation}button,a{cursor:poi
     <a id="queryExternal" href="https://h5.mygolbs.com/index.html?areacode=xiangshan001">官网查询 ↗</a>
   </div>
 </dialog>
-<script defer src="./counter.js?v=V0208"></script>
+<script defer src="./counter.js?v=V0209"></script>
 </body>
 </html>

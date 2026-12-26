@@ -23,7 +23,6 @@
     for(const r of db.routes)for(const s of r.stations)if(s.active&&!names.has(normalize(s.name)))names.set(normalize(s.name),s.name);
     return [...names.values()].sort((a,b)=>a.localeCompare(b,'zh-CN'));
   }
-  function canonical(db,name){return stationNames(db).find(n=>normalize(n)===normalize(name))||null}
   function routeUrl(line,direction,stationOrder){return 'https://h5.mygolbs.com/line.html?linename='+encodeURIComponent(encodeURIComponent(line))+'&direction='+direction+'&stationorder='+stationOrder}
   function match(db,origin,destination){
     const a=normalize(origin),b=normalize(destination);if(!a||!b||a===b)return [];
@@ -43,7 +42,12 @@
   }
   function validateConfig(db,config){
     if(!config||config.schemaVersion!==SCHEMA||typeof config.origin!=='string'||typeof config.destination!=='string')return null;
-    const origin=canonical(db,config.origin),destination=canonical(db,config.destination);
+    const names=stationNames(db);
+    function canonical(name){
+      const target=normalize(name);
+      return names.find(n=>normalize(n)===target)||null;
+    }
+    const origin=canonical(config.origin),destination=canonical(config.destination);
     if(!origin||!destination||normalize(origin)===normalize(destination))return null;
     if(!match(db,origin,destination).length&&!match(db,destination,origin).length)return null;
     const saved={schemaVersion:SCHEMA,origin,destination};
@@ -52,7 +56,11 @@
     return saved;
   }
   function readConfig(db,storage){
-    try{const value=storage.getItem(STORAGE_KEY);return {config:value?validateConfig(db,JSON.parse(value)):null,persistent:true,error:value&&!validateConfig(db,JSON.parse(value))?'原配置无效，请重新设置。':''}}
+    try{
+      const value=storage.getItem(STORAGE_KEY);
+      const config=value?validateConfig(db,JSON.parse(value)):null;
+      return {config,persistent:true,error:value&&!config?'原配置无效，请重新设置。':''};
+    }
     catch(e){return {config:null,persistent:false,error:'本地配置不可读取，请重新设置。'}}
   }
   function saveConfig(db,storage,config){
